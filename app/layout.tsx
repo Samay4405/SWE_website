@@ -39,12 +39,6 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${instrumentSerif.variable} h-full`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap"
-        />
-      </head>
       <body className="min-h-full flex flex-col antialiased bg-white">
         <div className="site-bg">
           <Navbar />

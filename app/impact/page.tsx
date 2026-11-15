@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { ImpactPreview } from "@/components/sections/ImpactPreview";
 
 export const metadata: Metadata = {
@@ -11,10 +10,6 @@ export const metadata: Metadata = {
 export default function ImpactPage() {
   return (
     <div className="min-h-screen">
-      <PageHeader
-        title="Impact"
-        eyebrow="Voices & Testimonials"
-      />
       <ImpactPreview />
     </div>
   );

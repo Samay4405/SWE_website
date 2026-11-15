@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { GallerySection } from "@/components/sections/GallerySection";
 
 export const metadata: Metadata = {
@@ -11,10 +10,6 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <div className="min-h-screen">
-      <PageHeader
-        title="Gallery"
-        eyebrow="Moments & Memories"
-      />
       <GallerySection />
     </div>
   );

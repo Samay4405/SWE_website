@@ -252,10 +252,12 @@ const Masonry = ({
     if (spring.reveal < 1) {
       const eased = 1 - Math.pow(1 - Math.max(0, spring.reveal), 3);
       node.style.opacity = String(eased);
-      node.style.filter = spring.blur ? `blur(${((1 - eased) * 12).toFixed(2)}px)` : '';
-    } else if (node.style.opacity !== '') {
-      node.style.opacity = '';
-      node.style.filter = '';
+      if (spring.blur) {
+        node.style.filter = `blur(${((1 - eased) * 12).toFixed(2)}px)`;
+      }
+    } else {
+      if (node.style.opacity !== '') node.style.opacity = '';
+      if (node.style.filter !== '') node.style.filter = '';
     }
   };
 
@@ -377,10 +379,6 @@ const Masonry = ({
   const requestReveal = id => {
     const spring = springs.current.get(id);
     if (!spring || spring.shown) return;
-    if (!loaded.current.has(id)) {
-      waiting.current.add(id);
-      return;
-    }
     waiting.current.delete(id);
     pending.current.add(id);
     if (!engine.current.flush) engine.current.flush = requestAnimationFrame(flushReveals);
@@ -393,7 +391,6 @@ const Masonry = ({
     loaded.current.add(id);
     const node = nodes.current.get(id);
     node?.querySelector('img')?.setAttribute('data-loaded', '');
-    if (waiting.current.has(id)) requestReveal(id);
   };
 
   useIsoLayoutEffect(() => {
@@ -482,7 +479,7 @@ const Masonry = ({
           observer.unobserve(entry.target);
         });
       },
-      { rootMargin: '0px 0px -6% 0px' }
+      { rootMargin: '100px 0px 100px 0px' }
     );
     ids.forEach(id => {
       const node = nodes.current.get(id);
@@ -885,6 +882,7 @@ const Masonry = ({
                 alt={item.alt ?? item.title ?? ''}
                 draggable={false}
                 decoding="async"
+                loading="lazy"
                 data-loaded={loaded.current.has(id) ? '' : undefined}
                 ref={image => {
                   if (image?.complete && image.naturalWidth && !loaded.current.has(id)) markLoaded(id);

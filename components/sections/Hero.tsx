@@ -341,15 +341,33 @@ export function Hero() {
     };
     window.addEventListener("click", handleOutsideClick);
 
+    // Cache dimensions to avoid layout thrashing on every frame
+    let w = hero.clientWidth || window.innerWidth;
+    let h = hero.clientHeight || window.innerHeight;
+    let dpr = window.devicePixelRatio || 1;
+
+    const updateCanvasSize = () => {
+      if (!hero || !cv) return;
+      w = hero.clientWidth || window.innerWidth;
+      h = hero.clientHeight || window.innerHeight;
+      dpr = window.devicePixelRatio || 1;
+      if (cv.width !== w * dpr || cv.height !== h * dpr) {
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+      }
+    };
+    updateCanvasSize();
+
     // Reposition open cards on resize
     const handleResize = () => {
+      updateCanvasSize();
       N.forEach((o) => {
         if (o.f && o.open) {
           place(o);
         }
       });
     };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     // Populate quiet field of small background nodes (up to 120 total)
     while (N.length < 120) {
@@ -375,17 +393,10 @@ export function Hero() {
     }
 
     let animId: number;
+    let isVisible = true;
 
     function tick(t: number) {
-      if (!cx) return;
-      const w = hero?.clientWidth || window.innerWidth;
-      const h = hero?.clientHeight || window.innerHeight;
-      const dpr = window.devicePixelRatio || 1;
-
-      if (cv && (cv.width !== w * dpr || cv.height !== h * dpr)) {
-        cv.width = w * dpr;
-        cv.height = h * dpr;
-      }
+      if (!cx || !isVisible) return;
 
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx.clearRect(0, 0, w, h);
@@ -398,12 +409,13 @@ export function Hero() {
 
         const dx = m.x - n.px;
         const dy = m.y - n.py;
-        const d = Math.hypot(dx, dy);
-
-        if (d < 170 && d > 0) {
-          const k = ((1 - d / 170) * 10) / d;
-          n.px += dx * k;
-          n.py += dy * k;
+        if (Math.abs(dx) < 170 && Math.abs(dy) < 170) {
+          const d = Math.hypot(dx, dy);
+          if (d < 170 && d > 0) {
+            const k = ((1 - d / 170) * 10) / d;
+            n.px += dx * k;
+            n.py += dy * k;
+          }
         }
       });
 
@@ -416,14 +428,17 @@ export function Hero() {
         cx.fillRect(m.x - 130, m.y - 130, 260, 260);
       }
 
-      // Inter-node connections & cursor connections
+      // Inter-node connections & cursor connections (with fast bounding-box rejection)
       cx.lineWidth = 0.7;
       for (let i = 0; i < N.length; i++) {
         const a = N[i];
 
         for (let j = i + 1; j < N.length; j++) {
           const b = N[j];
-          const d = Math.hypot(a.px - b.px, a.py - b.py);
+          const dx = a.px - b.px;
+          const dy = a.py - b.py;
+          if (Math.abs(dx) >= L || Math.abs(dy) >= L) continue;
+          const d = Math.hypot(dx, dy);
           if (d < L) {
             cx.strokeStyle = `rgba(109,40,217,${(1 - d / L) * 0.22})`;
             cx.beginPath();
@@ -433,37 +448,58 @@ export function Hero() {
           }
         }
 
-        const dm = Math.hypot(a.px - m.x, a.py - m.y);
-        if (dm < 170) {
-          cx.strokeStyle = `rgba(109,40,217,${(1 - dm / 170) * 0.4})`;
-          cx.beginPath();
-          cx.moveTo(a.px, a.py);
-          cx.lineTo(m.x, m.y);
-          cx.stroke();
+        const dmx = a.px - m.x;
+        const dmy = a.py - m.y;
+        if (Math.abs(dmx) < 170 && Math.abs(dmy) < 170) {
+          const dm = Math.hypot(dmx, dmy);
+          if (dm < 170) {
+            cx.strokeStyle = `rgba(109,40,217,${(1 - dm / 170) * 0.4})`;
+            cx.beginPath();
+            cx.moveTo(a.px, a.py);
+            cx.lineTo(m.x, m.y);
+            cx.stroke();
+          }
         }
       }
 
-      // Render small nodes and update DOM famous star transforms
+      // Batch render small background nodes in one draw call for massive performance boost
+      cx.fillStyle = "rgba(109,40,217,.5)";
+      cx.beginPath();
       N.forEach((n) => {
         if (n.f && n.e) {
           n.e.style.transform = `translate(${n.px}px,${n.py}px)`;
           return;
         }
         if (n.r) {
-          cx.fillStyle = "rgba(109,40,217,.5)";
-          cx.beginPath();
-          cx.arc(n.px, n.py, n.r, 0, 6.3);
-          cx.fill();
+          cx.moveTo(n.px + n.r, n.py);
+          cx.arc(n.px, n.py, n.r, 0, 6.283);
         }
       });
+      cx.fill();
 
       animId = requestAnimationFrame(tick);
     }
+
+    // Only run canvas animation loop when Hero is visible on screen
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          cancelAnimationFrame(animId);
+          animId = requestAnimationFrame(tick);
+        } else {
+          cancelAnimationFrame(animId);
+        }
+      },
+      { rootMargin: "60px" }
+    );
+    observer.observe(hero);
 
     animId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("click", handleOutsideClick);

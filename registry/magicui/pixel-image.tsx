@@ -130,7 +130,8 @@ export function PixelImage({
               transition: prefersReducedMotion
                 ? "none"
                 : "filter 0.9s cubic-bezier(0.16, 1, 0.3, 1)",
-              transform: "scale(1.006)", // Subpixel overlap prevents hairline seams across grid cuts
+              transform: "scale(1.006) translateZ(0)",
+              willChange: "opacity, filter",
             }}
             className="w-full h-full pointer-events-none"
           />

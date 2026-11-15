@@ -22,7 +22,7 @@ export function TeamSection() {
   return (
     <section
       id="team"
-      className="relative w-full bg-transparent text-[#1e1033] overflow-x-clip pt-16 pb-12 sm:pt-24 sm:pb-16 md:pt-28 md:pb-20"
+      className="relative w-full bg-transparent text-[#1e1033] overflow-x-clip pt-8 sm:pt-12 md:pt-16 pb-12 sm:pb-16 md:pb-20"
       aria-label="SWE MIT-WPU Team Showcase"
     >
       <div className="mx-auto w-full max-w-[1340px] px-4 sm:px-6 lg:px-8">
@@ -37,9 +37,9 @@ export function TeamSection() {
             letterSpacing: "-0.03em",
           }}
         >
-          <h2 className="font-semibold tracking-tight text-[#1e1033]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[#1e1033]">
             The <span className="font-accent">Minds</span> Behind SWE.
-          </h2>
+          </h1>
           <p className="mt-3 text-base font-light leading-relaxed tracking-normal text-[#6b6385] sm:text-lg">
             A team driven by passion, united by purpose and inspired to make a
             difference.

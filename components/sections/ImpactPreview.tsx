@@ -1,161 +1,103 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Quote } from "lucide-react";
 import { alumniStories, type AlumniStory } from "@/content/alumniStories";
 
 /* ─────────────────────────────────────────────────────────────
    IMPACT SECTION — "STORIES THAT STAY" (Alumnae Testimonials)
-   Enhanced with CuiCui-inspired animated dynamic gradient card effect:
-   - Continuously rotating & mouse-interactive PURPLE & YELLOW gradient
-     border (#6538A5, #A78BDA, #F5D76E, #E8B94F).
-   - Crisp white inner card background to maintain optimal readability.
-   - Smooth transform-gpu hover lift (-translate-y-2) with enhanced glow.
-   - Preserves all existing profile, copy, typography and quote styling.
-   - Respects prefers-reduced-motion accessibility settings.
+   Horizontal Editorial / Magazine Layout:
+   - Author profile with large circular photograph on the left.
+   - Author full name and designation/role directly underneath.
+   - Complete testimonial text occupying the remaining width on the right.
+   - Clean, open editorial typography without boxes, cards, or borders.
+   - Subtle minimal divider between the two testimonials.
    ───────────────────────────────────────────────────────────── */
 
-function DynamicGradientAlumniCard({
+function EditorialTestimonialRow({
   story,
-  prefersReducedMotion,
 }: {
   story: AlumniStory;
-  prefersReducedMotion: boolean | null;
 }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
-  }, []);
+  const paragraphs = Array.isArray(story.testimonial)
+    ? story.testimonial
+    : [story.testimonial];
 
   return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col justify-between w-full h-full rounded-2xl transform-gpu hover:-translate-y-2 transition-all duration-500 overflow-hidden p-[1.5px] cursor-default"
-      style={{
-        boxShadow: isHovered
-          ? "0 22px 48px -14px rgba(101, 56, 165, 0.28), 0 0 24px -4px rgba(245, 215, 110, 0.2)"
-          : "0 10px 30px -16px rgba(91, 84, 120, 0.12)",
-      }}
-    >
-      {/* ── 1. Animated Continuous Rotating Conic Gradient Layer (Outer Border) ── */}
-      <div
-        className={`absolute -inset-[150%] pointer-events-none transition-opacity duration-500 ${
-          isHovered ? "opacity-100" : "opacity-75"
-        }`}
-        style={{
-          background:
-            "conic-gradient(from 0deg at 50% 50%, #6538A5 0deg, #A78BDA 75deg, #F5D76E 150deg, #E8B94F 210deg, #A78BDA 285deg, #6538A5 360deg)",
-          animation: prefersReducedMotion
-            ? "none"
-            : "cuicuiGradientRotate 9s linear infinite",
-        }}
-        aria-hidden="true"
-      />
+    <article className="flex flex-col md:flex-row items-center md:items-start w-full">
+      {/* ── Left Column: Author Identity ── */}
+      <div className="w-full md:w-64 lg:w-72 xl:w-80 shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
+        {/* Large Circular Profile Photograph */}
+        <div className="relative size-32 sm:size-36 md:size-40 lg:size-44 rounded-full overflow-hidden shrink-0 shadow-sm border border-[#E5DFEF] bg-[#F2EFF7]">
+          {story.photograph ? (
+            <Image
+              src={story.photograph}
+              alt={`Portrait of ${story.name}`}
+              fill
+              sizes="(max-width: 768px) 144px, (max-width: 1024px) 160px, 176px"
+              className="object-cover object-top select-none"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex size-full items-center justify-center bg-gradient-to-br from-[#6538A5] to-[#A78BDA] text-3xl sm:text-4xl font-semibold tracking-wider text-white select-none"
+              style={{
+                fontFamily: "var(--font-display), system-ui, sans-serif",
+              }}
+            >
+              {story.name
+                .split(" ")
+                .map((part) => part[0])
+                .join("")}
+            </span>
+          )}
+        </div>
 
-      {/* ── 2. Interactive Spotlight Gradient Layer (Follows cursor on hover) ── */}
-      <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-        style={{
-          opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(circle 220px at ${mousePos.x}% ${mousePos.y}%, rgba(245, 215, 110, 0.45) 0%, rgba(101, 56, 165, 0.25) 50%, transparent 80%)`,
-        }}
-        aria-hidden="true"
-      />
+        {/* Full Name */}
+        <h3
+          className="mt-5 sm:mt-6 text-xl sm:text-2xl font-semibold text-[#1e1033] tracking-tight leading-snug"
+          style={{
+            fontFamily: "var(--font-display), system-ui, sans-serif",
+          }}
+        >
+          {story.name}
+        </h3>
 
-      {/* ── 3. Semi-transparent Inner Content Area ── */}
-      <div
-        className="relative flex flex-col justify-between w-full h-full rounded-[15px] z-10 overflow-hidden border border-[#e9e3fb]"
-        style={{
-          background: "rgba(255, 255, 255, 0.85)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-        }}
-      >
+        {/* Designation / Role in SWE */}
+        <p
+          className="mt-2 text-xs sm:text-sm font-medium text-[#6d28d9] tracking-normal leading-relaxed"
+          style={{
+            fontFamily: "var(--font-sans), system-ui, sans-serif",
+          }}
+        >
+          {story.tenure}
+        </p>
+      </div>
 
-        {/* Top Profile Row + Testimonial Body */}
-        <div className="p-5 sm:p-6 md:p-7 flex-1 flex flex-col">
-          {/* Top Profile Row: Headshot or initials + Name & SWE Tenure */}
-          <div className="flex items-center gap-4 pb-4 mb-4 border-b border-[#F0ECF6]">
-            <div className="relative size-14 sm:size-16 rounded-xl overflow-hidden bg-[#F2EFF7] border border-[#E5DFEF] shrink-0 shadow-xs">
-              {story.photograph ? (
-                <Image
-                  src={story.photograph}
-                  alt={`Portrait of ${story.name}`}
-                  fill
-                  sizes="64px"
-                  className="object-cover object-top select-none transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="flex size-full items-center justify-center bg-gradient-to-br from-[#6538A5] to-[#A78BDA] text-lg font-semibold tracking-wide text-white"
-                >
-                  {story.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .join("")}
+      {/* ── Right Column: Complete Testimonial Text ── */}
+      <div className="flex-1 min-w-0 mt-8 md:mt-0 md:pl-10 lg:pl-16 xl:pl-20 text-left">
+        <div
+          className="space-y-4 sm:space-y-5 text-base sm:text-[1.05rem] md:text-[1.1rem] leading-[1.8] sm:leading-[1.85] text-[#3d3752] font-normal"
+          style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
+        >
+          {paragraphs.map((paragraph, index) => (
+            <p key={index}>
+              {index === 0 && (
+                <span className="text-xl sm:text-2xl font-serif text-[#6d28d9] leading-none mr-1 select-none">
+                  &ldquo;
                 </span>
               )}
-            </div>
-
-            <div className="text-left min-w-0">
-              <h3
-                className="text-lg sm:text-[19px] font-semibold text-[#1e1033] tracking-tight truncate group-hover:text-[#6d28d9] transition-colors duration-300"
-                style={{
-                  fontFamily: "var(--font-display), system-ui, sans-serif",
-                }}
-              >
-                {story.name}
-              </h3>
-              <p
-                className="mt-0.5 text-xs sm:text-[13px] font-medium text-[#7A7490] tracking-tight truncate"
-                style={{
-                  fontFamily: "var(--font-sans), system-ui, sans-serif",
-                }}
-              >
-                {story.tenure}
-              </p>
-            </div>
-          </div>
-
-          {/* Testimonial Content: Left-aligned, authentic reflection */}
-          <div
-            className="relative flex-1 space-y-3 text-left text-[13px] sm:text-sm leading-[1.65] text-[#4A4560] font-normal"
-            style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
-          >
-            {(Array.isArray(story.testimonial)
-              ? story.testimonial
-              : [story.testimonial]
-            ).map((paragraph, index, paragraphs) => (
-              <p key={paragraph}>
-                {index === 0 && <>&ldquo;</>}
-                {paragraph}
-                {index === paragraphs.length - 1 && <>&rdquo;</>}
-              </p>
-            ))}
-          </div>
-        </div>
-
-        {/* Card Bottom Decorative Element: Large Subtle Quotation Icon in Bottom-Right Corner */}
-        <div className="px-5 sm:px-6 pb-4 pt-0 flex justify-end items-center pointer-events-none">
-          <div className="relative flex items-center justify-center size-10 rounded-full bg-[#FAF8FD] border border-[#EFEBF6] transition-colors duration-300 group-hover:border-[#A78BDA]/40 group-hover:bg-[#F6F2FC]">
-            <Quote className="size-5 text-[#6538A5] stroke-[2] opacity-80 transition-transform duration-300 group-hover:scale-110" />
-          </div>
+              {paragraph}
+              {index === paragraphs.length - 1 && (
+                <span className="text-xl sm:text-2xl font-serif text-[#6d28d9] leading-none ml-1 select-none">
+                  &rdquo;
+                </span>
+              )}
+            </p>
+          ))}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -167,7 +109,7 @@ export function ImpactPreview() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.12,
+        staggerChildren: 0.15,
         delayChildren: 0.1,
       },
     },
@@ -188,31 +130,19 @@ export function ImpactPreview() {
   return (
     <section
       id="impact"
-      className="relative w-full bg-transparent overflow-hidden select-none pt-16 pb-24 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-36"
+      className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-12 md:pt-16 pb-20 sm:pb-28 lg:pb-36"
       aria-label="Stories That Stay — Alumnae Testimonials"
     >
-      {/* ── Keyframes for Continuous Smooth Conic Border Rotation ── */}
-      <style>{`
-        @keyframes cuicuiGradientRotate {
-          0% {
-            transform: rotate(0deg);
-          }
-          100% {
-            transform: rotate(360deg);
-          }
-        }
-      `}</style>
-
-      <div className="container px-4 sm:px-6 lg:px-8 mx-auto max-w-[1320px]">
+      <div className="container px-4 sm:px-6 lg:px-8 mx-auto max-w-[1200px]">
         {/* ── Section Heading: Centered with Generous Breathing Space ── */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="max-w-3xl mx-auto text-center mb-16 sm:mb-20"
+          className="max-w-3xl mx-auto text-center mb-12 sm:mb-16"
         >
           {/* Heading */}
-          <motion.h2
+          <motion.h1
             variants={fadeUpVariant}
             className="mb-4 text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
             style={{
@@ -222,7 +152,7 @@ export function ImpactPreview() {
           >
             Stories That{" "}
             <span className="font-accent text-[#6d28d9]">Stay</span>
-          </motion.h2>
+          </motion.h1>
 
           {/* Subtitle */}
           <motion.p
@@ -230,28 +160,28 @@ export function ImpactPreview() {
             className="text-base sm:text-lg lg:text-xl text-[#6b6385] tracking-tight font-light leading-relaxed max-w-2xl mx-auto"
             style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
           >
-          A collection of voices, experiences and heartfelt words from the people who make SWE special.
+            A collection of voices, experiences and heartfelt words from the people who make SWE special.
           </motion.p>
         </motion.div>
 
-        {/* ── Two-Column Card Grid with Dynamic Purple-Yellow Gradient Border ── */}
+        {/* ── Editorial Testimonials Flow ── */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 [grid-auto-rows:1fr]"
+          viewport={{ once: true, amount: 0.1 }}
+          className="flex flex-col"
         >
-          {alumniStories.map((story) => (
-            <div
-              key={story.id}
-              className="flex h-full min-w-0"
-            >
-              <DynamicGradientAlumniCard
-                story={story}
-                prefersReducedMotion={prefersReducedMotion}
-              />
-            </div>
+          {alumniStories.map((story, index) => (
+            <motion.div key={story.id} variants={fadeUpVariant}>
+              <EditorialTestimonialRow story={story} />
+              {index < alumniStories.length - 1 && (
+                <div
+                  className="w-full h-px bg-[#e9e3fb] my-14 sm:my-20 lg:my-24"
+                  aria-hidden="true"
+                />
+              )}
+            </motion.div>
           ))}
         </motion.div>
       </div>

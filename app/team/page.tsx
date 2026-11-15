@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { TeamSection } from "@/components/sections/TeamSection";
 
 export const metadata: Metadata = {
@@ -11,10 +10,6 @@ export const metadata: Metadata = {
 export default function TeamPage() {
   return (
     <div className="min-h-screen bg-transparent">
-      <PageHeader
-        title="Our Team"
-        eyebrow="Leadership & Departmental Heads"
-      />
       <TeamSection />
     </div>
   );
