@@ -33,8 +33,8 @@ export function GallerySection() {
           </ScrollReveal>
         </div>
 
-        {/* ── React Bits Masonry Grid ── */}
-        <div className="w-full relative min-h-[400px]">
+        {/* ── React Bits Masonry Grid with Soft Scroll Reveal ── */}
+        <ScrollReveal delay={0.15} className="w-full relative min-h-[400px]">
           <Masonry
             items={galleryMasonryItems}
             columnWidth={260}
@@ -54,7 +54,7 @@ export function GallerySection() {
             parallax={0}
             revealOnScroll
           />
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

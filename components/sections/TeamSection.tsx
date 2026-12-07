@@ -8,12 +8,17 @@ export function TeamSection() {
   const prefersReducedMotion = useReducedMotion();
 
   const fadeUpVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 28 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 28,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.75,
+        duration: 0.85,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },

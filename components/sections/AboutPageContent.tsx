@@ -36,12 +36,17 @@ export function AboutPageContent() {
   };
 
   const fadeUpVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 24 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 26,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.75,
+        duration: 0.85,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },
@@ -50,15 +55,17 @@ export function AboutPageContent() {
   const photoRevealVariant = {
     hidden: {
       opacity: 0,
-      y: prefersReducedMotion ? 0 : 28,
+      y: prefersReducedMotion ? 0 : 32,
       scale: prefersReducedMotion ? 1 : 0.98,
+      filter: prefersReducedMotion ? "none" : "blur(6px)",
     },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.85,
+        duration: 0.95,
         ease: [0.16, 1, 0.3, 1] as const,
         delay: 0.1,
       },

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import "./ContactExact.css";
 
 interface ContactExactProps {
@@ -19,6 +20,55 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
   });
 
   const formRef = useRef<HTMLFormElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Soft scroll-triggered reveal variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.12,
+        delayChildren: 0.08,
+      },
+    },
+  };
+
+  const softFadeUp = {
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 28,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.85,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
+  };
+
+  const softCardReveal = {
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 36,
+      scale: prefersReducedMotion ? 1 : 0.985,
+      filter: prefersReducedMotion ? "none" : "blur(6px)",
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.95,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
+  };
 
   // Card pointer glow effect
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -102,26 +152,26 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
     <div className="contact-scope" id={id}>
       <div id="join" className="absolute -top-24" aria-hidden="true" />
 
-      <main className="page">
-        <h1
-          className="rv"
-          style={{ "--d": ".1s" } as React.CSSProperties}
-        >
+      <motion.main
+        className="page"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+      >
+        <motion.h1 variants={softFadeUp}>
           Connect with <em>SWE MIT-WPU</em>
-        </h1>
-        <p
-          className="lead rv"
-          style={{ "--d": ".2s" } as React.CSSProperties}
-        >
+        </motion.h1>
+        <motion.p className="lead" variants={softFadeUp}>
           Have questions about chapter membership, upcoming workshops, or
           corporate partnerships? Drop us a message or visit us on campus in
           Pune.
-        </p>
+        </motion.p>
 
         <div className="grid">
-          <section
-            className="card rv"
-            style={{ "--d": ".35s" } as React.CSSProperties}
+          <motion.section
+            className="card"
+            variants={softCardReveal}
             onPointerMove={handleCardPointerMove}
           >
             <h2 className="ct">Send us a message</h2>
@@ -225,11 +275,11 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
                 </svg>
               </button>
             </form>
-          </section>
+          </motion.section>
 
-          <aside
-            className="card rv"
-            style={{ "--d": ".5s" } as React.CSSProperties}
+          <motion.aside
+            className="card"
+            variants={softCardReveal}
             onPointerMove={handleCardPointerMove}
           >
             <h2 className="ct">Find us</h2>
@@ -326,9 +376,9 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
                 </p>
               </div>
             </div>
-          </aside>
+          </motion.aside>
         </div>
-      </main>
+      </motion.main>
     </div>
   );
 }

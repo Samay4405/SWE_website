@@ -85,11 +85,11 @@ export function Navbar() {
             >
               <div className="relative h-7 sm:h-8 md:h-9 flex items-center">
                 <Image
-                  src="/images/hero/swe-logo.png"
-                  alt="SWE Logo"
-                  width={110}
-                  height={52}
-                  className="h-6 sm:h-7 md:h-8 w-auto object-contain transition-all duration-300 select-none brightness-0 opacity-80 group-hover:opacity-100"
+                  src="/images/hero/swe-gear-logo.png"
+                  alt="Society of Women Engineers Logo"
+                  width={112}
+                  height={48}
+                  className="h-6 sm:h-7 md:h-8 w-auto object-contain transition-all duration-300 select-none opacity-85 group-hover:opacity-100"
                   priority
                 />
               </div>

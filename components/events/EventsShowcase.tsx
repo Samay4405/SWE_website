@@ -154,24 +154,44 @@ function ShinyEventCard({
 export function EventsShowcase() {
   const prefersReducedMotion = useReducedMotion();
 
+  const headerVariants = {
+    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 24, filter: prefersReducedMotion ? "none" : "blur(4px)" },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.85,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.05,
+        staggerChildren: 0.12,
+        delayChildren: 0.08,
       },
     },
   };
 
   const cardVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 20 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 28,
+      scale: prefersReducedMotion ? 1 : 0.985,
+      filter: prefersReducedMotion ? "none" : "blur(5px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      scale: 1,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.6,
+        duration: 0.85,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },
@@ -196,8 +216,14 @@ export function EventsShowcase() {
       `}</style>
 
       <div className="container px-4 sm:px-6 lg:px-8 mx-auto max-w-[1300px]">
-        {/* ── Section Header ── */}
-        <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
+        {/* ── Section Header with Soft Scroll Reveal ── */}
+        <motion.div
+          variants={headerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          className="max-w-3xl mx-auto text-center mb-12 sm:mb-16"
+        >
           <div className="inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.28em] font-medium text-[#6d28d9] mb-3">
             <span className="w-7 h-[1px] bg-gradient-to-r from-transparent to-[#a78bfa]" />
             <span>Programs &amp; Gatherings</span>
@@ -219,9 +245,9 @@ export function EventsShowcase() {
           >
             A collection of events, experiences and moments that make our journey memorable.
           </p>
-        </div>
+        </motion.div>
 
-        {/* ── Responsive Event Cards Grid with Shiny Borders ── */}
+        {/* ── Responsive Event Cards Grid with Soft Reveal on Scroll ── */}
         <motion.div
           variants={containerVariants}
           initial="hidden"

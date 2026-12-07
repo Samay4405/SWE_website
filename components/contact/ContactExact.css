@@ -380,25 +380,7 @@
 }
 
 .contact-scope .rv {
-  opacity: 0;
-  transform: translateY(14px);
-  animation: contact-up 0.8s ease forwards;
-  animation-delay: var(--d, 0s);
-}
-
-@keyframes contact-up {
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .contact-scope .rv {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+  will-change: transform, opacity, filter;
 }
 
 @media (max-width: 860px) {

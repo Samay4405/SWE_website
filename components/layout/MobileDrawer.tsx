@@ -54,11 +54,11 @@ export function MobileDrawer({
               }}
             >
               <Image
-                src="/images/hero/swe-logo.png"
-                alt="SWE Logo"
-                width={70}
-                height={32}
-                className="h-6 w-auto inline-block brightness-0 opacity-80"
+                src="/images/hero/swe-gear-logo.png"
+                alt="Society of Women Engineers Logo"
+                width={80}
+                height={34}
+                className="h-6 w-auto inline-block opacity-85"
               />
               <span className="text-muted-foreground font-normal text-xs uppercase tracking-wider border-l pl-2">
                 MIT-WPU

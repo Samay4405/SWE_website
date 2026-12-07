@@ -492,21 +492,31 @@ export function EventsCarousel() {
 
   // Entrance animation variants triggered when section enters viewport
   const headerVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 20 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 24,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
+      filter: "blur(0px)",
+      transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] as const },
     },
   };
 
   const subtitleVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 16 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 18,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.6,
+        duration: 0.85,
         delay: 0.12,
         ease: [0.16, 1, 0.3, 1] as const,
       },
@@ -514,13 +524,18 @@ export function EventsCarousel() {
   };
 
   const timelineStageVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 24 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 28,
+      filter: prefersReducedMotion ? "none" : "blur(6px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.7,
-        delay: 0.22,
+        duration: 0.95,
+        delay: 0.2,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },

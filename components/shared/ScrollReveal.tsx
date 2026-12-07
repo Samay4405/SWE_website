@@ -13,12 +13,13 @@ interface ScrollRevealProps {
   stagger?: boolean;
   /** Delay before animation starts (seconds) */
   delay?: number;
-  /** Viewport margin before triggering */
+  /** Viewport margin or amount before triggering */
   viewportMargin?: string;
+  amount?: number;
 }
 
 /**
- * Framer Motion wrapper that fades + translates children on scroll into view.
+ * Framer Motion wrapper that fades + translates children softly on scroll into view.
  * Respects prefers-reduced-motion.
  * Animates only once (viewport.once = true).
  */
@@ -28,7 +29,8 @@ export function ScrollReveal({
   variant = fadeInUp,
   stagger = false,
   delay = 0,
-  viewportMargin = "-80px",
+  viewportMargin = "-20px",
+  amount = 0.12,
 }: ScrollRevealProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -44,7 +46,7 @@ export function ScrollReveal({
       variants={variants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: viewportMargin }}
+      viewport={{ once: true, margin: viewportMargin, amount }}
       transition={delay ? { delay } : undefined}
     >
       {stagger ? (

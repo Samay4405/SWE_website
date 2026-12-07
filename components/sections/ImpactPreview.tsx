@@ -116,12 +116,17 @@ export function ImpactPreview() {
   };
 
   const fadeUpVariant = {
-    hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 24 },
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 28,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        duration: 0.7,
+        duration: 0.85,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },
@@ -164,16 +169,16 @@ export function ImpactPreview() {
           </motion.p>
         </motion.div>
 
-        {/* ── Editorial Testimonials Flow ── */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="flex flex-col"
-        >
+        {/* ── Editorial Testimonials Flow: Each row softly appears on scroll ── */}
+        <div className="flex flex-col">
           {alumniStories.map((story, index) => (
-            <motion.div key={story.id} variants={fadeUpVariant}>
+            <motion.div
+              key={story.id}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              variants={fadeUpVariant}
+            >
               <EditorialTestimonialRow story={story} />
               {index < alumniStories.length - 1 && (
                 <div
@@ -183,7 +188,7 @@ export function ImpactPreview() {
               )}
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

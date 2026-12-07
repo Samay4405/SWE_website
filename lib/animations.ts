@@ -1,72 +1,80 @@
 import type { Variants } from "framer-motion";
 
 /**
- * Fade in from below — default scroll-reveal animation
+ * Fade in from below — default soft scroll-reveal animation
  * Usage: <motion.div variants={fadeInUp} initial="hidden" whileInView="visible" viewport={{ once: true }}>
  */
 export const fadeInUp: Variants = {
   hidden: {
     opacity: 0,
-    y: 18,
+    y: 28,
+    filter: "blur(4px)",
   },
   visible: {
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.65,
-      ease: "easeOut",
+      duration: 0.85,
+      ease: [0.16, 1, 0.3, 1],
     },
   },
 };
 
 /**
- * Fade in from left
+ * Fade in from left with soft blur
  */
 export const fadeInLeft: Variants = {
   hidden: {
     opacity: 0,
-    x: -20,
+    x: -24,
+    filter: "blur(4px)",
   },
   visible: {
     opacity: 1,
     x: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.5,
-      ease: "easeOut",
+      duration: 0.85,
+      ease: [0.16, 1, 0.3, 1],
     },
   },
 };
 
 /**
- * Fade in from right
+ * Fade in from right with soft blur
  */
 export const fadeInRight: Variants = {
   hidden: {
     opacity: 0,
-    x: 20,
+    x: 24,
+    filter: "blur(4px)",
   },
   visible: {
     opacity: 1,
     x: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.5,
-      ease: "easeOut",
+      duration: 0.85,
+      ease: [0.16, 1, 0.3, 1],
     },
   },
 };
 
 /**
- * Simple fade in (no translate)
+ * Simple fade in with soft blur
  */
 export const fadeIn: Variants = {
   hidden: {
     opacity: 0,
+    filter: "blur(4px)",
   },
   visible: {
     opacity: 1,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.5,
-      ease: "easeOut",
+      duration: 0.85,
+      ease: [0.16, 1, 0.3, 1],
     },
   },
 };
@@ -82,8 +90,8 @@ export const staggerContainer: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1,
+      staggerChildren: 0.12,
+      delayChildren: 0.08,
     },
   },
 };
@@ -96,7 +104,7 @@ export const staggerContainerSlow: Variants = {
   visible: {
     transition: {
       staggerChildren: 0.15,
-      delayChildren: 0.2,
+      delayChildren: 0.15,
     },
   },
 };
@@ -109,7 +117,7 @@ export const scaleOnHover: Variants = {
   hover: {
     scale: 1.02,
     transition: {
-      duration: 0.2,
+      duration: 0.25,
       ease: "easeInOut",
     },
   },
