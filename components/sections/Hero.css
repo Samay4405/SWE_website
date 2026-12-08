@@ -1,0 +1,266 @@
+/* ─────────────────────────────────────────────
+   Home hero — constellation network
+   All tokens are scoped to .hero-net (no global :root overrides)
+   ───────────────────────────────────────────── */
+
+.hero-net {
+  --hn-ink: #1a0f33;
+  --hn-purple: #6d28d9;
+  --hn-violet: #7c3aed;
+  --hn-mute: #6b6385;
+  --hn-faint: #8f88a3;
+  --hn-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Sit underneath the fixed, transparent navbar */
+  margin-top: -4rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 6rem 1rem 5rem;
+  overflow: hidden;
+  background: #fcfbff;
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .hero-net {
+    margin-top: -4.5rem;
+  }
+}
+
+/* Colour washes: lavender top-centre, blue right, pink bottom-left & right */
+.hero-net__wash {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 46% 22%, rgba(221, 214, 254, 0.55), transparent 70%),
+    radial-gradient(30% 36% at 68% 32%, rgba(219, 234, 254, 0.7), transparent 72%),
+    radial-gradient(26% 32% at 86% 50%, rgba(252, 231, 243, 0.75), transparent 72%),
+    radial-gradient(30% 30% at 30% 88%, rgba(252, 231, 243, 0.7), transparent 72%),
+    radial-gradient(40% 40% at 55% 62%, rgba(245, 243, 255, 0.8), transparent 75%);
+}
+
+/* Faint dot grid, visible mainly behind the copy */
+.hero-net__dots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(109, 40, 217, 0.13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(48% 46% at 50% 55%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  mask-image: radial-gradient(48% 46% at 50% 55%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+}
+
+/* Cursor photo trail: above everything in the hero (clicks pass through) */
+.hero-net__trail {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-net__trail img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11rem;
+  height: 14rem;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* ── Copy ── */
+.hero-net__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2rem;
+  pointer-events: none;
+}
+
+.hero-net__content a {
+  pointer-events: auto;
+}
+
+.hero-net__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--hn-mute);
+  /* letter-spacing adds trailing space; balance it */
+  padding-left: 0.34em;
+}
+
+.hero-net__rule {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: #cfc8df;
+}
+
+.hero-net__title {
+  margin: clamp(2.25rem, 4.2vh, 3.75rem) 0 0;
+  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.6rem, 4.85vw, 6.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #1e1033;
+  text-wrap: balance;
+}
+
+.hero-net__title em {
+  font-family: var(--font-accent), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #6d28d9;
+}
+
+.hero-net__place {
+  margin: clamp(1.5rem, 3.2vh, 2.4rem) 0 0;
+  padding-left: 0.32em;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--hn-purple);
+}
+
+.hero-net__tagline {
+  margin: clamp(1.75rem, 4vh, 2.6rem) 0 0;
+  font-size: clamp(1.35rem, 1.65vw, 1.9rem);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--hn-mute);
+}
+
+/* Typed serif word: stacked over invisible copies of every word so width never jumps */
+.hero-net__words {
+  display: inline-grid;
+  text-align: left;
+}
+
+.hero-net__words em {
+  grid-area: 1 / 1;
+  font-family: var(--hn-serif);
+  font-style: italic;
+  font-size: 1.18em;
+  line-height: 1;
+  color: var(--hn-violet);
+}
+
+.hero-net__words .hero-net__sizer {
+  visibility: hidden;
+  padding-right: 4px; /* the cursor has a small margin */
+}
+
+.hero-net__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: clamp(2rem, 5vh, 3.2rem);
+}
+
+.hero-net__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  padding: 0 38px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.hero-net__btn--solid {
+  background: var(--hn-ink);
+  color: #fff;
+  box-shadow: 0 10px 26px -10px rgba(26, 15, 51, 0.6);
+}
+
+.hero-net__btn--solid:hover {
+  background: #2b1854;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(26, 15, 51, 0.65);
+}
+
+.hero-net__btn--ghost {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--hn-ink);
+  border: 1px solid #d9cff3;
+}
+
+.hero-net__btn--ghost:hover {
+  border-color: var(--hn-violet);
+  transform: translateY(-2px);
+}
+
+.hero-net__btn:focus-visible {
+  outline: 2px solid var(--hn-purple);
+  outline-offset: 3px;
+}
+
+/* Entrance */
+.hero-net__in {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: hn-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes hn-rise {
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Small screens ── */
+@media (max-width: 767px) {
+  .hero-net {
+    padding: 6rem 1rem 4.5rem;
+  }
+  .hero-net__eyebrow {
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+  }
+  .hero-net__rule {
+    width: 24px;
+  }
+  .hero-net__btn {
+    height: 52px;
+    padding: 0 28px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-net *,
+  .hero-net *::before,
+  .hero-net *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-net__in {
+    opacity: 1;
+    transform: none;
+  }
+}

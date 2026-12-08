@@ -11,6 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { navLinks } from "@/content/navigation";
+import { scrollToSection } from "@/lib/scrollToSection";
 
 interface MobileDrawerProps {
   open: boolean;
@@ -44,7 +45,7 @@ export function MobileDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[300px] sm:w-[360px] p-0">
+      <SheetContent side="right" className="w-[300px] sm:w-[360px] p-0 overflow-y-auto">
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
           <div className="flex items-center justify-between">
             <SheetTitle
@@ -69,8 +70,8 @@ export function MobileDrawer({
 
         <nav className="flex flex-col px-4 py-4 gap-1">
           {navLinks.map((link) => (
+            <div key={link.href}>
             <Link
-              key={link.href}
               href={link.href}
               onClick={() => handleNavClick(link.href)}
               className={cn(
@@ -85,6 +86,28 @@ export function MobileDrawer({
                 <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#6d28d9]" />
               )}
             </Link>
+            {link.sections && (
+              <div className="ml-3 flex flex-col border-l border-[#e9e3fb] pl-3">
+                {link.sections.map((section) => (
+                  <Link
+                    key={section.id}
+                    href={`${link.href}#${section.id}`}
+                    onClick={(e) => {
+                      onOpenChange(false);
+                      if (pathname === link.href) {
+                        e.preventDefault();
+                        // Wait for the drawer to close and release the scroll lock
+                        setTimeout(() => scrollToSection(section.id), 300);
+                      }
+                    }}
+                    className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                  >
+                    {section.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+            </div>
           ))}
         </nav>
 

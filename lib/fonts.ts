@@ -4,7 +4,7 @@ export const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
-  weight: ["300", "400", "600"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const instrumentSerif = Instrument_Serif({

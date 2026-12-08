@@ -373,3 +373,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Navbar dropdown jump targets: stop below the fixed navbar */
+#newsletter,
+#about,
+#events,
+#contact {
+  scroll-margin-top: 4.5rem;
+}

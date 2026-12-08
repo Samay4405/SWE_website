@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,7 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/content/navigation";
 import { MobileDrawer } from "./MobileDrawer";
+import { NavDropdown } from "./NavDropdown";
 
 export function Navbar() {
   const [elementFocused, setElementFocused] = useState<number | null>(null);
@@ -18,9 +19,20 @@ export function Navbar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
+  const closeTimer = useRef<number | undefined>(undefined);
+
   const handleHoverButton = (index: number | null) => {
+    window.clearTimeout(closeTimer.current);
     setElementFocused(index);
   };
+
+  /* A short grace period so the dropdown doesn't snap shut on a stray movement */
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setElementFocused(null), 140);
+  };
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     if (!isHome) {
@@ -64,16 +76,22 @@ export function Navbar() {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out border-b",
           isHome && !isScrolled
-            ? "bg-transparent border-transparent"
+            ? "border-transparent"
             : "border-[#e9e3fb]/60"
         )}
-        style={{
-          backgroundColor:
-            isHome && !isScrolled ? "transparent" : "rgba(255, 255, 255, 0.7)",
-          backdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
-          WebkitBackdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
-        }}
       >
+        {/* Bar background on its own layer: a backdrop filter on the header itself
+            would stop the dropdown from blurring the page behind it */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 transition-all duration-300 ease-in-out"
+          style={{
+            backgroundColor:
+              isHome && !isScrolled ? "transparent" : "rgba(255, 255, 255, 0.7)",
+            backdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
+            WebkitBackdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
+          }}
+        />
         {/* Full-width container: extreme left logo, centered links, extreme right CTA */}
         <nav className="w-full px-6 sm:px-8 md:px-10 lg:px-12 flex items-center justify-between h-16 md:h-18">
           {/* ── LEFT: Supplied SWE Logo at extreme left ── */}
@@ -102,48 +120,75 @@ export function Navbar() {
           {/* ── CENTRE: Navigation links with translucent purple hover highlight ── */}
           <div
             className="hidden md:flex items-center justify-center gap-1 lg:gap-1.5"
-            onMouseLeave={() => handleHoverButton(null)}
+            onMouseLeave={scheduleClose}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") handleHoverButton(null);
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) handleHoverButton(null);
+            }}
           >
             {navLinks.map((link, index) => {
               const active = isActive(link.href);
               return (
-                <Link
+                <div
                   key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="relative"
                   onMouseEnter={() => handleHoverButton(index)}
-                  className={cn(
-                    "relative inline-flex items-center justify-center px-3.5 py-1.5 text-[0.85rem] font-normal transition-colors duration-200 rounded-[7px] tracking-[0.04em] whitespace-nowrap select-none no-underline",
-                    active
-                      ? "text-[#1e1033] font-semibold"
-                      : "text-[#6b6385] hover:text-[#1e1033]"
-                  )}
                 >
-                  <span className="relative z-10">{link.label}</span>
+                  <Link
+                    href={link.href}
+                    onClick={(e) => {
+                      handleNavClick(e, link.href);
+                      handleHoverButton(null);
+                    }}
+                    onFocus={(e) => {
+                      if (e.target.matches(":focus-visible")) handleHoverButton(index);
+                    }}
+                    aria-expanded={link.sections ? elementFocused === index : undefined}
+                    className={cn(
+                      "relative inline-flex items-center justify-center px-3.5 py-1.5 text-[0.85rem] font-normal transition-colors duration-200 rounded-[7px] tracking-[0.04em] whitespace-nowrap select-none no-underline",
+                      active
+                        ? "text-[#1e1033] font-semibold"
+                        : "text-[#6b6385] hover:text-[#1e1033]"
+                    )}
+                  >
+                    <span className="relative z-10">{link.label}</span>
 
-                  {/* Active Indicator bar */}
-                  {active && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#6d28d9] rounded-full" />
-                  )}
+                    {/* Active Indicator bar */}
+                    {active && (
+                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#6d28d9] rounded-full" />
+                    )}
 
-                  {/* Translucent Purple Animated Hover Rectangle */}
+                    {/* Translucent Purple Animated Hover Rectangle */}
+                    <AnimatePresence>
+                      {elementFocused === index && (
+                        <motion.div
+                          layout={true}
+                          layoutId="focused-element"
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.9 }}
+                          transition={{ duration: 0.2 }}
+                          className="-z-10 absolute inset-0 rounded-[7px] backdrop-blur-[1px] pointer-events-none"
+                          style={{
+                            backgroundColor: "rgba(109, 40, 217, 0.28)",
+                          }}
+                        />
+                      )}
+                    </AnimatePresence>
+                  </Link>
+
                   <AnimatePresence>
-                    {elementFocused === index && (
-                      <motion.div
-                        layout={true}
-                        layoutId="focused-element"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.2 }}
-                        className="-z-10 absolute inset-0 rounded-[7px] backdrop-blur-[1px] pointer-events-none"
-                        style={{
-                          backgroundColor: "rgba(109, 40, 217, 0.28)",
-                        }}
+                    {link.sections && elementFocused === index && (
+                      <NavDropdown
+                        link={link}
+                        pathname={pathname}
+                        onSelect={() => handleHoverButton(null)}
                       />
                     )}
                   </AnimatePresence>
-                </Link>
+                </div>
               );
             })}
           </div>

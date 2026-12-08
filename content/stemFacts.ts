@@ -64,4 +64,18 @@ export const stemFacts: StemFact[] = [
     fact: "Created ImageNet, the dataset benchmark that catalyzed the modern deep learning revolution, and co-founded AI4ALL to expand STEM access.",
     tag: "Artificial Intelligence",
   },
+  {
+    id: "tessy-thomas",
+    name: "Dr. Tessy Thomas",
+    role: "Aerospace & Missile Scientist",
+    fact: "Led DRDO's Agni-IV and Agni-V missile programmes, becoming the first woman to head a missile project in India — widely known as India's \"Missile Woman\".",
+    tag: "Aerospace Engineering",
+  },
+  {
+    id: "marie-curie",
+    name: "Marie Curie",
+    role: "Physicist & Chemist",
+    fact: "Pioneered research on radioactivity and remains the only person to win Nobel Prizes in two different sciences — Physics (1903) and Chemistry (1911).",
+    tag: "Physics & Chemistry",
+  },
 ];

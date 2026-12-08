@@ -3,22 +3,41 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { PixelImage } from "@/registry/magicui/pixel-image";
 import {
-  BookOpen,
-  Users,
-  HeartHandshake,
   Laptop,
   Trophy,
   UserCheck,
   Globe,
 } from "lucide-react";
+import { ConferenceIcon, MembershipIcon, NetworkingIcon } from "./BenefitIcons";
 
 /* ─────────────────────────────────────────────────────────────
    EXPANDED ABOUT US PAGE — SWE MIT-WPU
    Three distinct sections matching the Home page aesthetic:
    PART 1: Mission (Top editorial 45/55 split with framed photo)
-   PART 2: Three Pillars (Learn & Grow, Connect & Collaborate, Lead & Include)
+   PART 2: SWE Member Benefits (Membership, We Local, Networking)
    PART 3: What We Do (Workshops, Events, Mentorship, Outreach)
    ───────────────────────────────────────────────────────────── */
+
+const MEMBER_BENEFITS = [
+  {
+    title: "SWE Membership",
+    icon: MembershipIcon,
+    description:
+      "Join a global community of women engineers, with access to SWE's career resources, learning opportunities and scholarships.",
+  },
+  {
+    title: "We Local",
+    icon: ConferenceIcon,
+    description:
+      "Attend SWE's regional conference for talks, workshops and career conversations with engineers from across the region.",
+  },
+  {
+    title: "Networking",
+    icon: NetworkingIcon,
+    description:
+      "Meet peers, mentors and industry professionals, and build connections that support you well beyond campus.",
+  },
+];
 
 export function AboutPageContent() {
   const prefersReducedMotion = useReducedMotion();
@@ -93,7 +112,8 @@ export function AboutPageContent() {
           Two-column editorial composition with photo frame on right
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12"
+        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        id="mission"
         aria-label="Our Mission"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
@@ -105,16 +125,6 @@ export function AboutPageContent() {
             viewport={{ once: true, amount: 0.2 }}
             className="lg:col-span-5 flex flex-col justify-center text-left"
           >
-            {/* Eyebrow badge */}
-            <motion.div
-              variants={fadeUpVariant}
-              className="inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.28em] font-medium text-[#6d28d9] mb-4"
-            >
-              <span className="w-7 h-[1px] bg-gradient-to-r from-transparent to-[#a78bfa]" />
-              <span>Our Purpose</span>
-              <span className="w-7 h-[1px] bg-gradient-to-l from-transparent to-[#a78bfa]" />
-            </motion.div>
-
             {/* Two-tone editorial heading */}
             <motion.h1
               variants={fadeUpVariant}
@@ -222,25 +232,21 @@ export function AboutPageContent() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          PART 2: THREE PILLARS
-          Three equal cards in a row with icons, titles, and descriptions
+          PART 2: SWE MEMBER BENEFITS
+          Three centred cards, each with an icon circle on its top edge
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12"
-        aria-label="Three Pillars"
+        className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        id="member-benefits"
+        aria-label="SWE Member Benefits"
       >
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUpVariant}
-          className="text-center max-w-2xl mx-auto mb-12 sm:mb-16"
+          className="text-center max-w-2xl mx-auto mb-10 sm:mb-14"
         >
-          <div className="inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.28em] font-medium text-[#6d28d9] mb-3">
-            <span className="w-7 h-[1px] bg-gradient-to-r from-transparent to-[#a78bfa]" />
-            <span>Core Principles</span>
-            <span className="w-7 h-[1px] bg-gradient-to-l from-transparent to-[#a78bfa]" />
-          </div>
           <h2
             className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#1e1033] leading-tight"
             style={{
@@ -248,86 +254,52 @@ export function AboutPageContent() {
               letterSpacing: "-0.025em",
             }}
           >
-            <span>What We </span>
+            <span>SWE Member </span>
             <span
               className="font-accent text-[#6d28d9]"
               style={{ fontFamily: "var(--font-accent), Georgia, serif" }}
             >
-              Stand For
+              Benefits
             </span>
           </h2>
+          <p className="mt-4 text-base sm:text-[1.05rem] font-light leading-[1.7] text-[#6b6385] text-balance">
+            A community that opens doors, builds confidence, and turns ambition into opportunity.
+          </p>
         </motion.div>
 
-        <motion.div
+        <motion.ul
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8"
+          className="grid grid-cols-1 md:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-16 pt-10"
         >
-          {/* Pillar 1: Learn and Grow */}
-          <motion.div
-            variants={fadeUpVariant}
-            whileHover={
-              prefersReducedMotion
-                ? {}
-                : { y: -6, transition: { duration: 0.25 } }
-            }
-            className="flex flex-col bg-white rounded-2xl border border-[#e9e3fb] p-7 sm:p-8 shadow-[0_10px_30px_-15px_rgba(109,40,217,0.08)] hover:shadow-[0_22px_45px_-12px_rgba(109,40,217,0.18)] transition-all duration-300"
-          >
-            <div className="w-12 h-12 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9] mb-6">
-              <BookOpen className="size-6 stroke-[1.8]" />
-            </div>
-            <h3 className="text-xl sm:text-[1.3rem] font-semibold text-[#1e1033] mb-3">
-              Learn and Grow
-            </h3>
-            <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-[#6b6385] font-light">
-              Deepening technical proficiency through practical workshops, technical labs, and continuous skill-building sessions designed to empower engineers with practical capabilities.
-            </p>
-          </motion.div>
-
-          {/* Pillar 2: Connect and Collaborate */}
-          <motion.div
-            variants={fadeUpVariant}
-            whileHover={
-              prefersReducedMotion
-                ? {}
-                : { y: -6, transition: { duration: 0.25 } }
-            }
-            className="flex flex-col bg-white rounded-2xl border border-[#e9e3fb] p-7 sm:p-8 shadow-[0_10px_30px_-15px_rgba(109,40,217,0.08)] hover:shadow-[0_22px_45px_-12px_rgba(109,40,217,0.18)] transition-all duration-300"
-          >
-            <div className="w-12 h-12 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9] mb-6">
-              <Users className="size-6 stroke-[1.8]" />
-            </div>
-            <h3 className="text-xl sm:text-[1.3rem] font-semibold text-[#1e1033] mb-3">
-              Connect and Collaborate
-            </h3>
-            <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-[#6b6385] font-light">
-              Building a collaborative community that bridges departments, connects students with inspiring peers and mentors, and fosters shared growth across multidisciplinary technical projects.
-            </p>
-          </motion.div>
-
-          {/* Pillar 3: Lead and Include */}
-          <motion.div
-            variants={fadeUpVariant}
-            whileHover={
-              prefersReducedMotion
-                ? {}
-                : { y: -6, transition: { duration: 0.25 } }
-            }
-            className="flex flex-col bg-white rounded-2xl border border-[#e9e3fb] p-7 sm:p-8 shadow-[0_10px_30px_-15px_rgba(109,40,217,0.08)] hover:shadow-[0_22px_45px_-12px_rgba(109,40,217,0.18)] transition-all duration-300"
-          >
-            <div className="w-12 h-12 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9] mb-6">
-              <HeartHandshake className="size-6 stroke-[1.8]" />
-            </div>
-            <h3 className="text-xl sm:text-[1.3rem] font-semibold text-[#1e1033] mb-3">
-              Lead and Include
-            </h3>
-            <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-[#6b6385] font-light">
-              Fostering confidence and leadership capability in an inclusive community open to students of all genders, united in championing diversity and mutual support in engineering.
-            </p>
-          </motion.div>
-        </motion.div>
+          {MEMBER_BENEFITS.map(({ title, icon: Icon, description }) => (
+            <motion.li
+              key={title}
+              variants={fadeUpVariant}
+              whileHover={
+                prefersReducedMotion
+                  ? {}
+                  : { y: -6, transition: { duration: 0.25 } }
+              }
+              className="group relative flex w-full max-w-[380px] justify-self-center flex-col items-center rounded-2xl border border-[#6d28d9]/40 ring-1 ring-[#6d28d9]/15 bg-white px-7 pb-9 pt-16 text-center shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)]"
+            >
+              <div className="absolute left-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#6d28d9]/40 bg-white text-[#6d28d9] shadow-[0_8px_20px_-10px_rgba(109,40,217,0.35)] transition-colors duration-300 group-hover:border-transparent group-hover:text-white">
+                {/* Purple gradient, faded in on hover */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#5b21b6] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <Icon className="relative size-9" />
+              </div>
+              <h3 className="text-xl font-semibold text-[#1e1033] mb-3">{title}</h3>
+              <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-[#6b6385] font-light">
+                {description}
+              </p>
+            </motion.li>
+          ))}
+        </motion.ul>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
@@ -335,7 +307,8 @@ export function AboutPageContent() {
           4 distinct items in a 2x2 grid with icon, title, and one-line description
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12"
+        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        id="what-we-do"
         aria-label="What We Do"
       >
         <motion.div
@@ -345,11 +318,6 @@ export function AboutPageContent() {
           variants={fadeUpVariant}
           className="text-center max-w-2xl mx-auto mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.28em] font-medium text-[#6d28d9] mb-3">
-            <span className="w-7 h-[1px] bg-gradient-to-r from-transparent to-[#a78bfa]" />
-            <span>Our Initiatives</span>
-            <span className="w-7 h-[1px] bg-gradient-to-l from-transparent to-[#a78bfa]" />
-          </div>
           <h2
             className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#1e1033] leading-tight"
             style={{

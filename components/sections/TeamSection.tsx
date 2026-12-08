@@ -54,7 +54,7 @@ export function TeamSection() {
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 1 — CORE TEAM (Premium Two-Column Editorial Layout)
            ═══════════════════════════════════════════════════════════════ */}
-        <div className="relative min-h-[calc(100svh-120px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
+        <div id="core" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-120px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
           <div className="grid -translate-y-2 grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-14 items-center">
             {/* ── LEFT SIDE — TEXT CONTENT (~35% Width) ── */}
             <motion.div
@@ -108,7 +108,7 @@ export function TeamSection() {
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 2 — THE HEADS (Premium Two-Column Editorial Layout)
            ═══════════════════════════════════════════════════════════════ */}
-        <div className="relative min-h-[calc(100svh-140px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
+        <div id="heads" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-140px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
           <div className="grid -translate-y-2 grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-14 items-center">
             {/* ── LEFT SIDE — TEXT CONTENT (~35% Width) ── */}
             <motion.div

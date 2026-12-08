@@ -173,7 +173,7 @@ export const headsTeamMembers: EditorialTeamMember[] = [
     id: "head-12",
     name: "Srushti Jayaraman",
     designation: "Design Head",
-    photo: "/images/team/head-12.jpg",
+    photo: "/images/team/head-srushti-jayaraman.jpg",
     quote: "Turning imagination into visual stories.",
   },
   {

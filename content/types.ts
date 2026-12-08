@@ -97,4 +97,5 @@ export interface NavLink {
   label: string;
   href: string;
   isSection?: boolean; // true = scroll to section on homepage
+  sections?: { label: string; id: string }[]; // jump targets listed in the dropdown
 }

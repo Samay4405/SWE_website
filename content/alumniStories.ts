@@ -10,6 +10,7 @@ export const alumniStories: AlumniStory[] = [
   {
     id: "story-4",
     name: "Saniya Jethani",
+    photograph: "/images/team/saniya-jethani.jpg",
     tenure:
       "Technical Team Member · Affiliate Manager · Vice President · Advisory Board",
     testimonial: [
