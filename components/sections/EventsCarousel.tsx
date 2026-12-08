@@ -42,6 +42,9 @@ const SIDE_DIM = 0.38;
 // Vertical center of the cards within the stage
 const CARD_CENTER = 0.44;
 
+// Cards are drawn 10% larger than their base size; gaps and tick marks keep the base size
+const CARD_SCALE = 1.1;
+
 // Gap ticks: refined, minimal lines positioned strictly between adjacent cards
 const GAP_TICKS = 5;
 const GAP_TICK_SPAN = 0.65;
@@ -128,12 +131,12 @@ function TimelineEventCard({
           }}
         >
           {/* TOP: Image Header (Notion-style cover banner) */}
-          <div className="relative w-full h-[168px] sm:h-[180px] overflow-hidden bg-[#F2EFF7] flex-shrink-0">
+          <div className="relative w-full h-[185px] sm:h-[198px] overflow-hidden bg-[#F2EFF7] flex-shrink-0">
             <Image
               src={event.coverImage}
               alt={event.title}
               fill
-              sizes="(max-width: 640px) 290px, (max-width: 1024px) 340px, 370px"
+              sizes="(max-width: 640px) 320px, (max-width: 1024px) 375px, 400px"
               className="object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105"
               priority={index < 3}
             />
@@ -145,7 +148,7 @@ function TimelineEventCard({
           </div>
 
           {/* BOTTOM: Clean Semi-transparent Content Area */}
-          <div className="relative flex flex-col justify-between p-4 sm:p-5 bg-transparent text-left min-h-[148px]">
+          <div className="relative flex flex-col justify-between p-4 sm:p-5 bg-transparent text-left min-h-[177px] sm:min-h-[195px]">
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span
@@ -243,7 +246,7 @@ function GapTicks({
             i === middle ? "bg-[#6d28d9]/40" : "bg-[#6d28d9]/18",
           )}
           style={{
-            height: cardWidth * (i === middle ? TICK_TALL : TICK_SHORT),
+            height: (cardWidth / CARD_SCALE) * (i === middle ? TICK_TALL : TICK_SHORT),
           }}
         />
       ))}
@@ -273,13 +276,15 @@ export function EventsCarousel() {
     return () => ro.disconnect();
   }, []);
 
-  // Card width tailored to 340-370px on desktop with responsive mobile/tablet bounds
-  const cardWidth = Math.min(
+  // Base card width: 360px on desktop with responsive mobile/tablet bounds,
+  // drawn CARD_SCALE (10%) larger
+  const baseWidth = Math.min(
     360,
     stageWidth * (stageWidth < 640 ? 0.8 : stageWidth < 1024 ? 0.46 : 0.32),
   );
+  const cardWidth = baseWidth * CARD_SCALE;
 
-  const gap = clamp(cardWidth * 0.22, 36, 68);
+  const gap = clamp(baseWidth * 0.22, 36, 68);
   const geometry: Geometry = {
     step: cardWidth * SIDE_SCALE + gap,
     cardWidth,
@@ -623,7 +628,7 @@ export function EventsCarousel() {
               TOUCH_GESTURE_CLASS,
             )}
             style={{
-              height: "410px",
+              height: "451px",
             }}
           >
             {/* Small Connecting Tick Marks in gaps between adjacent cards */}

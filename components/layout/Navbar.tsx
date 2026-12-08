@@ -70,12 +70,14 @@ export function Navbar() {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
+  const onDarkHero = isHome && !isScrolled;
+
   return (
     <>
       <header
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out border-b",
-          isHome && !isScrolled
+          onDarkHero
             ? "border-transparent"
             : "border-[#e9e3fb]/60"
         )}
@@ -87,9 +89,9 @@ export function Navbar() {
           className="absolute inset-0 -z-10 transition-all duration-300 ease-in-out"
           style={{
             backgroundColor:
-              isHome && !isScrolled ? "transparent" : "rgba(255, 255, 255, 0.7)",
-            backdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
-            WebkitBackdropFilter: isHome && !isScrolled ? "none" : "blur(12px)",
+              onDarkHero ? "transparent" : "rgba(255, 255, 255, 0.78)",
+            backdropFilter: onDarkHero ? "none" : "blur(12px)",
+            WebkitBackdropFilter: onDarkHero ? "none" : "blur(12px)",
           }}
         />
         {/* Full-width container: extreme left logo, centered links, extreme right CTA */}
@@ -107,11 +109,23 @@ export function Navbar() {
                   alt="Society of Women Engineers Logo"
                   width={112}
                   height={48}
-                  className="h-6 sm:h-7 md:h-8 w-auto object-contain transition-all duration-300 select-none opacity-85 group-hover:opacity-100"
+                  className={cn(
+                    "h-6 sm:h-7 md:h-8 w-auto object-contain transition-all duration-300 select-none",
+                    onDarkHero
+                      ? "brightness-0 invert opacity-90 group-hover:opacity-100"
+                      : "opacity-85 group-hover:opacity-100"
+                  )}
                   priority
                 />
               </div>
-              <span className="font-heading font-semibold text-xs md:text-sm tracking-widest uppercase transition-colors duration-300 border-l border-neutral-300 pl-2.5 select-none text-neutral-600 group-hover:text-neutral-900">
+              <span
+                className={cn(
+                  "font-heading font-semibold text-xs md:text-sm tracking-widest uppercase transition-colors duration-300 border-l pl-2.5 select-none",
+                  onDarkHero
+                    ? "border-white/25 text-white/80 group-hover:text-white"
+                    : "border-neutral-300 text-neutral-600 group-hover:text-neutral-900"
+                )}
+              >
                 MIT-WPU
               </span>
             </Link>
@@ -148,19 +162,28 @@ export function Navbar() {
                     aria-expanded={link.sections ? elementFocused === index : undefined}
                     className={cn(
                       "relative inline-flex items-center justify-center px-3.5 py-1.5 text-[0.85rem] font-normal transition-colors duration-200 rounded-[7px] tracking-[0.04em] whitespace-nowrap select-none no-underline",
-                      active
-                        ? "text-[#1e1033] font-semibold"
-                        : "text-[#6b6385] hover:text-[#1e1033]"
+                      onDarkHero
+                        ? active
+                          ? "text-white font-semibold"
+                          : "text-white/75 hover:text-white"
+                        : active
+                          ? "text-[#1e1033] font-semibold"
+                          : "text-[#6b6385] hover:text-[#1e1033]"
                     )}
                   >
                     <span className="relative z-10">{link.label}</span>
 
                     {/* Active Indicator bar */}
                     {active && (
-                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#6d28d9] rounded-full" />
+                      <span
+                        className={cn(
+                          "absolute bottom-0 left-3 right-3 h-[2px] rounded-full transition-colors duration-300",
+                          onDarkHero ? "bg-white/85" : "bg-[#6d28d9]"
+                        )}
+                      />
                     )}
 
-                    {/* Translucent Purple Animated Hover Rectangle */}
+                    {/* Translucent Animated Hover Rectangle */}
                     <AnimatePresence>
                       {elementFocused === index && (
                         <motion.div
@@ -172,7 +195,9 @@ export function Navbar() {
                           transition={{ duration: 0.2 }}
                           className="-z-10 absolute inset-0 rounded-[7px] backdrop-blur-[1px] pointer-events-none"
                           style={{
-                            backgroundColor: "rgba(109, 40, 217, 0.28)",
+                            backgroundColor: onDarkHero
+                              ? "rgba(255, 255, 255, 0.14)"
+                              : "rgba(109, 40, 217, 0.28)",
                           }}
                         />
                       )}
@@ -198,7 +223,12 @@ export function Navbar() {
             <Link href="/contact" className="hidden md:inline-flex group">
               <Button
                 type="button"
-                className="relative inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-[0.85rem] font-normal tracking-[0.04em] bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer overflow-hidden"
+                className={cn(
+                  "relative inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-[0.85rem] font-normal tracking-[0.04em] border shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer overflow-hidden",
+                  onDarkHero
+                    ? "bg-white/14 text-white border-white/30 hover:bg-white/24 backdrop-blur-xs"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90 border-transparent"
+                )}
               >
                 <span className="relative z-10 flex items-center gap-1.5">
                   Join SWE
@@ -213,7 +243,12 @@ export function Navbar() {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="md:hidden h-9 w-9 text-neutral-800 hover:bg-neutral-100 transition-colors duration-300"
+              className={cn(
+                "md:hidden h-9 w-9 transition-colors duration-300",
+                onDarkHero
+                  ? "text-white hover:bg-white/15"
+                  : "text-neutral-800 hover:bg-neutral-100"
+              )}
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >

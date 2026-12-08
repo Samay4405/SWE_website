@@ -1,60 +1,133 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Typewriter } from "@/components/ui/Typewriter";
-import { HeroImageTrail } from "./HeroImageTrail";
+import { cormorantGaramond, plexMono } from "@/lib/fonts";
+import { scrollToSection } from "@/lib/scrollToSection";
+import { HeroNightSky } from "./HeroNightSky";
+import { HeroHorizonScene } from "./HeroHorizonScene";
 import "./Hero.css";
 
 const ROTATING_WORDS = ["lead", "collaborate", "network", "innovate", "build", "inspire"];
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement | null>(null);
+  const scrollProgressRef = useRef(0);
+
+  useEffect(() => {
+    const section = heroRef.current;
+    if (!section) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const rect = section.getBoundingClientRect();
+      // Progress 0 at top of page -> 1 as hero scrolls smoothly into the white sections below
+      const travel = Math.max(1, rect.height * 0.78);
+      const p = Math.max(0, Math.min(1, -rect.top / travel));
+      scrollProgressRef.current = p;
+      section.style.setProperty("--scroll-p", reducedMotion ? "0" : p.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <section className="hero-net" aria-labelledby="hero-title">
-      {/* Soft colour washes, faint dot grid */}
-      <div className="hero-net__wash" aria-hidden="true" />
-      <div className="hero-net__dots" aria-hidden="true" />
-      <HeroImageTrail />
+    <section
+      ref={heroRef}
+      className={`hero-dawn ${cormorantGaramond.variable} ${plexMono.variable}`}
+      aria-labelledby="hero-title"
+    >
+      {/* Continuous Night-to-Sunrise atmospheric sky canvas */}
+      <div className="hero-dawn__sky" aria-hidden="true" />
+      <div className="hero-dawn__nebula" aria-hidden="true" />
+      <div className="hero-dawn__sunrise-veil" aria-hidden="true" />
+      <div className="hero-dawn__grain" aria-hidden="true" />
 
-      <div className="hero-net__content">
-        <p className="hero-net__eyebrow hero-net__in" style={{ animationDelay: "0.05s" }}>
-          <span aria-hidden="true" className="hero-net__rule" />
-          Student Chapter
-          <span aria-hidden="true" className="hero-net__rule" />
-        </p>
+      {/* High-DPI starfield, authentic constellations & occasional shooting stars */}
+      <HeroNightSky scrollProgressRef={scrollProgressRef} />
 
-        <h1 id="hero-title" className="hero-net__title hero-net__in" style={{ animationDelay: "0.15s" }}>
-          Society of <em>Women</em> Engineers
-        </h1>
+      {/* Crescent moon, atmospheric twilight ribbons, layered horizon & female engineer silhouette */}
+      <HeroHorizonScene />
 
-        <p className="hero-net__place hero-net__in" style={{ animationDelay: "0.3s" }}>
-          MIT-WPU · Pune
-        </p>
+      {/* First-viewport framed stage: expansive sky above, editorial typography anchored bottom-centre */}
+      <div className="hero-dawn__stage">
+        <div className="hero-dawn__content">
+          <p className="hero-dawn__eyebrow hero-dawn__in" style={{ animationDelay: "0.08s" }}>
+            <span aria-hidden="true" className="hero-dawn__rule" />
+            Student Chapter
+            <span aria-hidden="true" className="hero-dawn__rule" />
+          </p>
 
-        <p className="hero-net__tagline hero-net__in" style={{ animationDelay: "0.42s" }}>
-          We&rsquo;re here to{" "}
-          <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
-          <span className="hero-net__words" aria-hidden="true">
-            {/* Invisible copies hold the width of the longest word, so the line never shifts */}
-            {ROTATING_WORDS.map((word) => (
-              <em key={word} className="hero-net__sizer">
-                {word}|
+          <h1 id="hero-title" className="hero-dawn__title hero-dawn__in" style={{ animationDelay: "0.18s" }}>
+            <span className="hero-dawn__line">Society of Women</span>
+            <span className="hero-dawn__line">Engineers</span>
+          </h1>
+
+          <p className="hero-dawn__place hero-dawn__in" style={{ animationDelay: "0.3s" }}>
+            <span aria-hidden="true" className="hero-dawn__place-dash" />
+            MIT-WPU · Pune
+            <span aria-hidden="true" className="hero-dawn__place-dash" />
+          </p>
+
+          <p className="hero-dawn__tagline hero-dawn__in" style={{ animationDelay: "0.42s" }}>
+            We&rsquo;re here to{" "}
+            <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
+            <span className="hero-dawn__words" aria-hidden="true">
+              {/* Invisible sizers preserve width so the centered line never shifts */}
+              {ROTATING_WORDS.map((word) => (
+                <em key={word} className="hero-dawn__sizer">
+                  {word}|
+                </em>
+              ))}
+              <em>
+                <Typewriter
+                  text={ROTATING_WORDS}
+                  speed={90}
+                  deleteSpeed={50}
+                  waitTime={1600}
+                  cursorChar="|"
+                />
               </em>
-            ))}
-            <em>
-              <Typewriter text={ROTATING_WORDS} speed={90} deleteSpeed={50} waitTime={1600} cursorChar="|" />
-            </em>
-          </span>
-        </p>
+            </span>
+          </p>
 
-        <div className="hero-net__cta hero-net__in" style={{ animationDelay: "0.55s" }}>
-          <Link href="/contact" className="hero-net__btn hero-net__btn--solid">
-            Join the community
-          </Link>
-          <Link href="/events" className="hero-net__btn hero-net__btn--ghost">
-            Explore events
-          </Link>
+          <div className="hero-dawn__cta hero-dawn__in" style={{ animationDelay: "0.54s" }}>
+            <Link href="/contact" className="hero-dawn__btn">
+              Join the Community
+            </Link>
+            <a
+              href="#newsletter"
+              className="hero-dawn__btn"
+              onClick={(e) => {
+                if (scrollToSection("newsletter")) e.preventDefault();
+              }}
+            >
+              Newsletter
+            </a>
+          </div>
         </div>
       </div>
+
+      {/* Seamless sunrise-to-daylight atmospheric corridor melting cleanly into pure white */}
+      <div className="hero-dawn__transition" aria-hidden="true" />
     </section>
   );
 }

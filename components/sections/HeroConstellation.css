@@ -1,0 +1,456 @@
+/* ─────────────────────────────────────────────
+   Hero constellation: women in STEM as connected nodes
+   Flat geometric markers, hairline rings, restrained violet.
+   Scoped to .hero-net; no global tokens are changed.
+   ───────────────────────────────────────────── */
+
+.cn-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cn-canvas--fx {
+  z-index: 1;
+}
+
+.cn-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Each node is a zero-size anchor moved with transform (no layout work) */
+.cn-node,
+.cn-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  will-change: transform;
+}
+
+.cn-layer.is-ready .cn-node {
+  animation: cn-appear 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) forwards;
+}
+
+.cn-layer.is-ready .cn-tag {
+  animation: cn-appear 1.2s ease 1.3s forwards;
+}
+
+.cn-btn {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: grab;
+  pointer-events: auto;
+  outline: none;
+  touch-action: none; /* nodes can be dragged on touch screens too */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cn-btn > span {
+  grid-area: 1 / 1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* Soft lighting, kept low and flat */
+.cn-glow {
+  width: calc(var(--s) * 4.2);
+  height: calc(var(--s) * 4.2);
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.26) 0%, rgba(196, 181, 253, 0.1) 45%, transparent 70%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+}
+
+/* Restrained pulse on two nodes: a hairline that expands and fades */
+.cn-halo {
+  width: calc(var(--s) + 12px);
+  height: calc(var(--s) + 12px);
+  border: 1px solid rgba(109, 40, 217, 0.4);
+  opacity: 0;
+}
+
+.cn-node[data-pulse="1"] .cn-halo { animation: cn-pulse 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite 0.8s; }
+.cn-node[data-pulse="2"] .cn-halo { animation: cn-pulse 5.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite 2.6s; }
+
+/* Marker ring: always present, like a highlighted point on a plot */
+.cn-ring {
+  width: calc(var(--s) + 12px);
+  height: calc(var(--s) + 12px);
+  border: 1px solid rgba(109, 40, 217, 0.32);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease;
+}
+
+/* The point: flat diagonal violet, a white keyline and one pin-prick of gloss */
+.cn-core {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 55%, #6d28d9 100%);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 10px rgba(124, 58, 237, 0.32);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+}
+
+.cn-core::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  left: 22%;
+  width: max(2px, calc(var(--s) * 0.26));
+  height: max(2px, calc(var(--s) * 0.26));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.cn-node.is-active .cn-core {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 16px rgba(124, 58, 237, 0.5);
+}
+
+.cn-node.is-active .cn-ring {
+  transform: scale(1.35);
+  border-color: rgba(109, 40, 217, 0.75);
+}
+
+.cn-node.is-active .cn-glow {
+  transform: scale(1.3);
+}
+
+.cn-btn:focus-visible .cn-ring {
+  transform: scale(1.35);
+  border: 2px solid #6d28d9;
+}
+
+/* Caption: index + name, set in mono like a figure annotation */
+.cn-label {
+  position: absolute;
+  left: 0;
+  top: calc(var(--s) / 2 + 12px);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-annot), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(42, 24, 84, 0.78);
+  /* Lift the text off the mesh lines */
+  text-shadow: 0 0 2px #fff, 0 0 5px #fff, 0 0 10px #fff, 0 0 14px #fff;
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.3s ease;
+}
+
+.cn-label__no {
+  font-size: 8.5px;
+  color: #8b5cf6;
+}
+
+.cn-label[data-side="above"] {
+  top: auto;
+  bottom: calc(var(--s) / 2 + 12px);
+}
+
+.cn-label[data-align="start"] { transform: translateX(-10px); }
+.cn-label[data-align="end"] { transform: translateX(calc(-100% + 10px)); }
+
+.cn-node.is-active .cn-label {
+  color: #6d28d9;
+}
+
+/* Annotation tags on quiet points */
+.cn-tag__body {
+  position: absolute;
+  left: 8px;
+  top: -20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px 8px 3px 8px;
+  border-left: 1px solid rgba(109, 40, 217, 0.35);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.7));
+  font-family: var(--font-annot), ui-monospace, monospace;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cn-tag[data-flip] .cn-tag__body {
+  left: auto;
+  right: 8px;
+  border-left: 0;
+  border-right: 1px solid rgba(109, 40, 217, 0.35);
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.7));
+  text-align: right;
+}
+
+.cn-tag__text {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(109, 40, 217, 0.78);
+}
+
+.cn-tag__meta {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(107, 99, 133, 0.7);
+}
+
+/* Drag affordances */
+.hero-net.cn-grab {
+  cursor: grab;
+}
+
+.hero-net.cn-dragging,
+.hero-net.cn-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* ── Information card: refined light glass ── */
+.cn-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: min(352px, calc(100% - 24px));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+}
+
+.cn-card.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease, visibility 0s;
+}
+
+.cn-card__inner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px 22px 18px 18px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.82) 0%, rgba(251, 249, 255, 0.7) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(109, 40, 217, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 28px 56px -28px rgba(56, 24, 120, 0.42),
+    0 6px 18px -8px rgba(56, 24, 120, 0.14);
+  text-align: left;
+}
+
+/* Faint sheen across the upper half */
+.cn-card__inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.cn-card.is-open .cn-card__inner {
+  animation: cn-card-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cn-card__photo {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 72px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ece8f5;
+  box-shadow: 0 0 0 1px rgba(109, 40, 217, 0.1), 0 6px 14px -8px rgba(56, 24, 120, 0.35);
+}
+
+.cn-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: grayscale(1) contrast(1.05) brightness(1.03);
+}
+
+/* Faint violet duotone so every photo sits in the same palette */
+.cn-card__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(109, 40, 217, 0.28), rgba(124, 58, 237, 0.03) 60%);
+  mix-blend-mode: multiply;
+}
+
+.cn-card__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.cn-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--font-annot), ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cn-card__no {
+  color: #8f88a3;
+}
+
+.cn-card__sep {
+  width: 10px;
+  height: 1px;
+  background: rgba(109, 40, 217, 0.35);
+}
+
+.cn-card__field {
+  color: #6d28d9;
+  white-space: nowrap;
+}
+
+.cn-card__name {
+  margin-top: 9px;
+  font-family: var(--font-accent), Georgia, serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #1e1033;
+}
+
+.cn-card__line {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #453b5e;
+}
+
+.cn-card__credit {
+  margin-top: 8px;
+  font-family: var(--font-annot), ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: rgba(69, 59, 94, 0.62);
+}
+
+/* Browsers without backdrop-filter: a solid panel */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cn-card__inner {
+    background: rgba(255, 255, 255, 0.97);
+  }
+}
+
+@media (max-width: 767px) {
+  .cn-label {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cn-card__inner {
+    gap: 14px;
+    padding: 11px 16px 11px 11px;
+    border-radius: 16px;
+  }
+  .cn-card__photo {
+    width: 54px;
+    height: 68px;
+    border-radius: 10px;
+  }
+  .cn-card__meta {
+    font-size: 9px;
+  }
+  .cn-card__name {
+    margin-top: 6px;
+    font-size: 20px;
+  }
+  .cn-card__line {
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+}
+
+@keyframes cn-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cn-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(2.3); opacity: 0; }
+}
+
+@keyframes cn-card-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx, 0), var(--fy, 6px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-layer.is-ready .cn-node,
+  .cn-layer.is-ready .cn-tag {
+    animation: none;
+    opacity: 1;
+  }
+  .cn-halo {
+    display: none;
+  }
+  .cn-card.is-open .cn-card__inner {
+    animation: none;
+  }
+}

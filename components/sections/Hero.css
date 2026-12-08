@@ -1,266 +1,655 @@
 /* ─────────────────────────────────────────────
-   Home hero — constellation network
-   All tokens are scoped to .hero-net (no global :root overrides)
+   Home hero — "From Night to Sunrise"
+   Cinematic midnight sky & constellations transitioning seamlessly
+   through violet, lavender, early-morning rose, and subtle dawn
+   into the pure white website background.
+   All styles are scoped strictly to .hero-dawn.
    ───────────────────────────────────────────── */
 
-.hero-net {
-  --hn-ink: #1a0f33;
-  --hn-purple: #6d28d9;
-  --hn-violet: #7c3aed;
-  --hn-mute: #6b6385;
-  --hn-faint: #8f88a3;
-  --hn-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
+.hero-dawn {
+  --scroll-p: 0;
+  --hd-editorial: var(--font-editorial), "Cormorant Garamond", Georgia, serif;
+  --hd-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
+  --hd-mono: var(--font-annot), ui-monospace, "SFMono-Regular", monospace;
 
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  /* Sit underneath the fixed, transparent navbar */
+  width: 100%;
+  /* Sit cleanly underneath the fixed transparent navbar */
   margin-top: -4rem;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 6rem 1rem 5rem;
-  overflow: hidden;
-  background: #fcfbff;
-  text-align: center;
+  overflow: clip;
+  background: #ffffff;
+  color: #ffffff;
 }
 
 @media (min-width: 48rem) {
-  .hero-net {
+  .hero-dawn {
     margin-top: -4.5rem;
   }
 }
 
-/* Colour washes: lavender top-centre, blue right, pink bottom-left & right */
-.hero-net__wash {
+/* ── Continuous Night-to-Sunrise Sky Gradient ── */
+.hero-dawn__sky {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #060d21 0%,
+    #0a142e 8%,
+    #111c3d 16%,
+    #1c2348 24%,
+    #2a2a54 32%,
+    #3c315e 40%,
+    #543d6b 48%,
+    #6e4d76 55%,
+    #8c5f80 62%,
+    #ac7489 68%,
+    #ca8d94 74%,
+    #e0a6a1 79%,
+    #eebeb3 84%,
+    #f6d4c9 88.5%,
+    #fbe6de 92.5%,
+    #fdf4f0 96%,
+    #ffffff 100%
+  );
+}
+
+/* Soft atmospheric purple-indigo cosmic nebula & distant dawn glow */
+.hero-dawn__nebula {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(38% 42% at 46% 22%, rgba(221, 214, 254, 0.55), transparent 70%),
-    radial-gradient(30% 36% at 68% 32%, rgba(219, 234, 254, 0.7), transparent 72%),
-    radial-gradient(26% 32% at 86% 50%, rgba(252, 231, 243, 0.75), transparent 72%),
-    radial-gradient(30% 30% at 30% 88%, rgba(252, 231, 243, 0.7), transparent 72%),
-    radial-gradient(40% 40% at 55% 62%, rgba(245, 243, 255, 0.8), transparent 75%);
+    /* Subtle celestial nebula depth in upper midnight sky */
+    radial-gradient(52% 34% at 18% 22%, rgba(78, 56, 134, 0.28), transparent 70%),
+    radial-gradient(48% 32% at 80% 18%, rgba(44, 62, 132, 0.26), transparent 72%),
+    radial-gradient(56% 28% at 54% 34%, rgba(114, 68, 128, 0.2), transparent 74%),
+    /* Warm restrained pre-dawn horizon bloom behind the distant hills */
+    radial-gradient(64% 24% at 52% 68%, rgba(244, 180, 168, 0.24), transparent 72%),
+    radial-gradient(44% 18% at 72% 72%, rgba(250, 206, 186, 0.2), transparent 70%);
+  opacity: calc(1 - var(--scroll-p) * 0.45);
+  will-change: opacity;
 }
 
-/* Faint dot grid, visible mainly behind the copy */
-.hero-net__dots {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(109, 40, 217, 0.13) 1px, transparent 1.3px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(48% 46% at 50% 55%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
-  mask-image: radial-gradient(48% 46% at 50% 55%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
-}
-
-/* Cursor photo trail: above everything in the hero (clicks pass through) */
-.hero-net__trail {
+/* Scroll-driven sunrise brightening wash as visitor travels toward daylight */
+.hero-dawn__sunrise-veil {
   position: absolute;
   inset: 0;
   z-index: 2;
-  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(136, 98, 146, 0.16) 0%,
+    rgba(218, 152, 158, 0.28) 38%,
+    rgba(247, 208, 196, 0.48) 68%,
+    rgba(255, 255, 255, 0.85) 92%,
+    #ffffff 100%
+  );
+  opacity: calc(var(--scroll-p) * 0.72);
+  will-change: opacity;
+}
+
+/* Ultra-fine atmospheric film grain prevents 8-bit gradient banding */
+.hero-dawn__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
+/* ── Starfield & Constellations Canvas ── */
+.hero-dawn__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.hero-net__trail img {
+/* ── Twilight Horizon, Mist & Female Engineer Silhouette ── */
+.hero-dawn__scene {
   position: absolute;
   top: 0;
   left: 0;
-  width: 11rem;
-  height: 14rem;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0;
+  right: 0;
+  height: 100vh;
+  height: 100svh;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
 }
 
-/* ── Copy ── */
-.hero-net__content {
+/* Delicate crescent moon in quiet upper-right sky (clear pocket between Cygnus & Orion) */
+.hero-dawn__moon {
+  position: absolute;
+  top: clamp(5rem, 10.5svh, 7.2rem);
+  right: clamp(23%, 26vw, 29%);
+  opacity: calc(0.92 * max(0, 1 - var(--scroll-p) * 1.45));
+  transform: translate3d(0, calc(var(--scroll-p) * -36px), 0);
+  filter: drop-shadow(0 0 12px rgba(255, 244, 224, 0.35));
+  will-change: transform, opacity;
+}
+
+/* Independently animated atmospheric sky waves — seamless C1 loops with gentle depth */
+.hero-dawn__waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28%;
+  width: 100%;
+  height: 48%;
+  overflow: hidden;
+  opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.15));
+  transform: translate3d(0, calc(var(--scroll-p) * -18px), 0);
+  will-change: transform, opacity;
+  /* Soft horizontal edge feathering so waves blend seamlessly at viewport borders */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.hero-dawn__wave-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: hd-wave-bob var(--wave-bob-duration, 24s) ease-in-out infinite alternate;
+}
+
+.hero-dawn__wave-layer--1 {
+  --wave-duration: 68s;
+  --wave-bob-duration: 21s;
+  --wave-bob-amp: 5px;
+}
+
+.hero-dawn__wave-layer--2 {
+  --wave-duration: 86s;
+  --wave-bob-duration: 27s;
+  --wave-bob-amp: 7px;
+}
+
+.hero-dawn__wave-layer--3 {
+  --wave-duration: 54s;
+  --wave-bob-duration: 19s;
+  --wave-bob-amp: 4px;
+}
+
+.hero-dawn__wave-layer--4 {
+  --wave-duration: 74s;
+  --wave-bob-duration: 25s;
+  --wave-bob-amp: 6px;
+}
+
+.hero-dawn__wave-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.hero-dawn__wave-track svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-dawn__wave-track--left {
+  animation: hd-wave-left var(--wave-duration, 70s) linear infinite;
+}
+
+.hero-dawn__wave-track--right {
+  animation: hd-wave-right var(--wave-duration, 80s) linear infinite;
+}
+
+@keyframes hd-wave-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hd-wave-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes hd-wave-bob {
+  0% {
+    transform: translate3d(0, calc(var(--wave-bob-amp, 5px) * -1), 0);
+  }
+  100% {
+    transform: translate3d(0, var(--wave-bob-amp, 5px), 0);
+  }
+}
+
+/* Layered atmospheric mountain ridges with smooth scroll parallax & dawn dissolve */
+.hero-dawn__ridge-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.hero-dawn__ridge-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-dawn__ridge-layer--far {
+  bottom: 4svh;
+  height: clamp(190px, 32svh, 310px);
+  opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.15));
+  transform: translate3d(0, calc(var(--scroll-p) * 16px), 0);
+}
+
+.hero-dawn__ridge-layer--mid {
+  bottom: -2svh;
+  height: clamp(210px, 35svh, 345px);
+  opacity: calc(0.96 * max(0, 1 - var(--scroll-p) * 1.25));
+  transform: translate3d(0, calc(var(--scroll-p) * 28px), 0);
+}
+
+.hero-dawn__ridge-layer--fore {
+  bottom: -8svh;
+  height: clamp(230px, 38svh, 375px);
+  z-index: 5;
+  opacity: calc(0.98 * max(0, 1 - var(--scroll-p) * 1.35));
+  transform: translate3d(0, calc(var(--scroll-p) * 40px), 0);
+}
+
+/* Deep midnight-navy & midnight-purple foreground ridge IN FRONT OF the girl */
+.hero-dawn__ridge-layer--front {
+  bottom: -10svh;
+  height: clamp(235px, 39svh, 385px);
+  z-index: 7;
+  opacity: calc(0.99 * max(0, 1 - var(--scroll-p) * 1.42));
+  transform: translate3d(0, calc(var(--scroll-p) * 48px), 0);
+}
+
+/* Female engineer silhouette with interactive telescope standing on the left overlook crest */
+.hero-dawn__figure {
+  position: absolute;
+  left: clamp(3.5%, 8vw, 12%);
+  bottom: 12.2svh;
+  height: clamp(190px, 28svh, 275px);
+  aspect-ratio: 260 / 380;
+  z-index: 6;
+  overflow: visible;
+  opacity: calc(0.98 * max(0, 1 - var(--scroll-p) * 1.38));
+  transform: translate3d(0, calc(var(--scroll-p) * 40px), 0);
+  will-change: transform, opacity;
+}
+
+.hero-dawn__figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hero-dawn__beam {
+  mix-blend-mode: screen;
+}
+
+/* ── First-Viewport Framed Stage & Bottom-Centre Editorial Content ── */
+.hero-dawn__stage {
   position: relative;
-  z-index: 1;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 2rem;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5.75rem 1.25rem clamp(3.4rem, 7.8svh, 5.5rem);
+  text-align: center;
+}
+
+.hero-dawn__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 54rem;
+  width: 100%;
+  padding: 1.5rem 1rem 0.5rem;
+}
+
+/* Invisible feathered dusk scrim guarantees crystal-clear WCAG contrast for white typography */
+.hero-dawn__content::before {
+  content: "";
+  position: absolute;
+  inset: -3.5rem -5rem -2.5rem;
+  z-index: -1;
   pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 68% at 50% 54%,
+    rgba(19, 16, 40, 0.44) 0%,
+    rgba(24, 19, 46, 0.24) 48%,
+    rgba(24, 19, 46, 0) 80%
+  );
 }
 
-.hero-net__content a {
-  pointer-events: auto;
-}
-
-.hero-net__eyebrow {
+/* Eyebrow */
+.hero-dawn__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   margin: 0;
-  font-size: 13px;
+  padding-left: 0.34em;
+  font-family: var(--hd-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(242, 236, 255, 0.82);
+}
+
+.hero-dawn__rule {
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 232, 255, 0.55));
+}
+
+.hero-dawn__rule:last-child {
+  background: linear-gradient(90deg, rgba(245, 232, 255, 0.55), transparent);
+}
+
+/* Main Heading — prominent, sculptural pure white editorial serif */
+.hero-dawn__title {
+  margin: clamp(0.85rem, 1.9svh, 1.35rem) 0 0;
+  padding-left: 0.08em;
+  font-family: var(--hd-editorial);
+  font-weight: 500;
+  font-size: clamp(2.15rem, 4.7vw, 4.4rem);
+  line-height: 1.08;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 26px rgba(10, 12, 34, 0.42);
+}
+
+.hero-dawn__line {
+  display: block;
+}
+
+/* MIT-WPU · Pune — clear crisp white beneath main heading */
+.hero-dawn__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: clamp(0.85rem, 1.8svh, 1.3rem) 0 0;
+  padding-left: 0.34em;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: clamp(0.82rem, 1.08vw, 0.98rem);
   font-weight: 500;
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: var(--hn-mute);
-  /* letter-spacing adds trailing space; balance it */
-  padding-left: 0.34em;
+  color: #ffffff;
+  text-shadow: 0 1px 16px rgba(10, 12, 34, 0.38);
 }
 
-.hero-net__rule {
+.hero-dawn__place-dash {
   display: inline-block;
-  width: 36px;
+  width: 20px;
   height: 1px;
-  background: #cfc8df;
+  background: rgba(255, 255, 255, 0.42);
 }
 
-.hero-net__title {
-  margin: clamp(2.25rem, 4.2vh, 3.75rem) 0 0;
-  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: clamp(2.6rem, 4.85vw, 6.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: #1e1033;
-  text-wrap: balance;
-}
-
-.hero-net__title em {
-  font-family: var(--font-accent), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  color: #6d28d9;
-}
-
-.hero-net__place {
-  margin: clamp(1.5rem, 3.2vh, 2.4rem) 0 0;
-  padding-left: 0.32em;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--hn-purple);
-}
-
-.hero-net__tagline {
-  margin: clamp(1.75rem, 4vh, 2.6rem) 0 0;
-  font-size: clamp(1.35rem, 1.65vw, 1.9rem);
+/* Preserved supporting tagline with zero-shift italic rotating verb */
+.hero-dawn__tagline {
+  margin: clamp(0.95rem, 2svh, 1.45rem) 0 0;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: clamp(1.08rem, 1.45vw, 1.38rem);
   font-weight: 300;
-  letter-spacing: -0.01em;
-  color: var(--hn-mute);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 16px rgba(10, 12, 34, 0.36);
 }
 
-/* Typed serif word: stacked over invisible copies of every word so width never jumps */
-.hero-net__words {
+.hero-dawn__words {
   display: inline-grid;
   text-align: left;
 }
 
-.hero-net__words em {
+.hero-dawn__words em {
   grid-area: 1 / 1;
-  font-family: var(--hn-serif);
+  font-family: var(--hd-serif);
   font-style: italic;
-  font-size: 1.18em;
+  font-weight: 400;
+  font-size: 1.24em;
   line-height: 1;
-  color: var(--hn-violet);
+  color: #fff0e4;
 }
 
-.hero-net__words .hero-net__sizer {
+.hero-dawn__words .hero-dawn__sizer {
   visibility: hidden;
-  padding-right: 4px; /* the cursor has a small margin */
+  padding-right: 4px;
 }
 
-.hero-net__cta {
+/* Twin CTA Buttons — strictly identical dimensions, shape, colour & styling, zero arrows */
+.hero-dawn__cta {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 16px;
-  margin-top: clamp(2rem, 5vh, 3.2rem);
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(1.5rem, 3.2svh, 2.25rem);
 }
 
-.hero-net__btn {
+.hero-dawn__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 60px;
-  padding: 0 38px;
+  width: 214px;
+  height: 48px;
+  padding: 0 22px;
   border-radius: 999px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: #15122e;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
   text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px -10px rgba(10, 8, 30, 0.45);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
-.hero-net__btn--solid {
-  background: var(--hn-ink);
-  color: #fff;
-  box-shadow: 0 10px 26px -10px rgba(26, 15, 51, 0.6);
-}
-
-.hero-net__btn--solid:hover {
-  background: #2b1854;
+.hero-dawn__btn:hover {
+  background: #ffffff;
+  border-color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 16px 32px -12px rgba(26, 15, 51, 0.65);
+  box-shadow: 0 16px 34px -10px rgba(10, 8, 30, 0.56);
 }
 
-.hero-net__btn--ghost {
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--hn-ink);
-  border: 1px solid #d9cff3;
+.hero-dawn__btn:active {
+  transform: translateY(0) scale(0.985);
 }
 
-.hero-net__btn--ghost:hover {
-  border-color: var(--hn-violet);
-  transform: translateY(-2px);
-}
-
-.hero-net__btn:focus-visible {
-  outline: 2px solid var(--hn-purple);
+.hero-dawn__btn:focus-visible {
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
-/* Entrance */
-.hero-net__in {
+/* Seamless Dawn-to-White atmospheric transition corridor into Newsletter */
+.hero-dawn__transition {
+  position: relative;
+  z-index: 8;
+  height: clamp(150px, 24svh, 250px);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(253, 241, 236, 0.38) 38%,
+    rgba(255, 250, 248, 0.78) 72%,
+    #ffffff 100%
+  );
+}
+
+/* Subtle editorial entrance */
+.hero-dawn__in {
   opacity: 0;
-  transform: translateY(12px);
-  animation: hn-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transform: translateY(14px);
+  animation: hd-rise 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
-@keyframes hn-rise {
-  to { opacity: 1; transform: none; }
-}
-
-/* ── Small screens ── */
-@media (max-width: 767px) {
-  .hero-net {
-    padding: 6rem 1rem 4.5rem;
+@keyframes hd-rise {
+  to {
+    opacity: 1;
+    transform: none;
   }
-  .hero-net__eyebrow {
-    gap: 12px;
-    font-size: 11px;
+}
+
+/* ── Tablet ── */
+@media (max-width: 1023px) {
+  .hero-dawn__figure {
+    left: clamp(2%, 4.5vw, 6%);
+    bottom: 11.5svh;
+    height: clamp(160px, 23svh, 225px);
+  }
+
+  .hero-dawn__moon {
+    right: clamp(10%, 16vw, 18%);
+  }
+
+  .hero-dawn__title {
+    font-size: clamp(2rem, 5.4vw, 3.35rem);
+  }
+}
+
+/* ── Mobile ── */
+@media (max-width: 767px) {
+  .hero-dawn__stage {
+    padding: 5.25rem 1.15rem clamp(2.4rem, 5.5svh, 3.6rem);
+  }
+
+  .hero-dawn__moon {
+    top: 5.1rem;
+    right: 11%;
+    transform: scale(0.84) translate3d(0, calc(var(--scroll-p) * -24px), 0);
+  }
+
+  /* On mobile, elevate the horizon crest slightly so the female engineer silhouette
+     stands clearly in the open twilight sky above the centered heading & stacked CTAs */
+  .hero-dawn__figure {
+    left: 4%;
+    bottom: 41svh;
+    height: clamp(128px, 18.5svh, 162px);
+    opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.38));
+  }
+
+  .hero-dawn__ridge-layer--fore {
+    bottom: 22svh;
+    height: clamp(210px, 34svh, 290px);
+  }
+
+  .hero-dawn__ridge-layer--front {
+    bottom: 19svh;
+    height: clamp(215px, 35svh, 295px);
+  }
+
+  .hero-dawn__ridge-layer--mid {
+    bottom: 28svh;
+    height: clamp(185px, 30svh, 255px);
+  }
+
+  .hero-dawn__ridge-layer--far {
+    bottom: 33svh;
+    height: clamp(170px, 27svh, 235px);
+  }
+
+  .hero-dawn__eyebrow {
+    gap: 10px;
+    font-size: 10px;
     letter-spacing: 0.28em;
   }
-  .hero-net__rule {
-    width: 24px;
+
+  .hero-dawn__rule {
+    width: 22px;
   }
-  .hero-net__btn {
-    height: 52px;
-    padding: 0 28px;
-    font-size: 15px;
+
+  .hero-dawn__title {
+    font-size: clamp(1.75rem, 8.2vw, 2.65rem);
+    letter-spacing: 0.065em;
+    line-height: 1.12;
+  }
+
+  .hero-dawn__place {
+    font-size: 0.76rem;
+    letter-spacing: 0.28em;
+    gap: 10px;
+  }
+
+  .hero-dawn__place-dash {
+    width: 14px;
+  }
+
+  .hero-dawn__tagline {
+    font-size: 1rem;
+  }
+
+  .hero-dawn__cta {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .hero-dawn__btn {
+    width: 232px;
+    height: 48px;
+    font-size: 14.5px;
+  }
+
+  .hero-dawn__transition {
+    height: clamp(120px, 19svh, 185px);
   }
 }
 
+/* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .hero-net *,
-  .hero-net *::before,
-  .hero-net *::after {
+  .hero-dawn *,
+  .hero-dawn *::before,
+  .hero-dawn *::after {
     animation: none !important;
     transition: none !important;
   }
-  .hero-net__in {
+
+  .hero-dawn__in {
     opacity: 1;
+    transform: none;
+  }
+
+  .hero-dawn__moon,
+  .hero-dawn__waves,
+  .hero-dawn__wave-layer,
+  .hero-dawn__wave-track,
+  .hero-dawn__ridge-layer,
+  .hero-dawn__figure {
     transform: none;
   }
 }

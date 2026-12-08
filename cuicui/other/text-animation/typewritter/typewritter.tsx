@@ -32,7 +32,12 @@ export default function Typewriter({
   className = "",
   loop = true,
 }: TypewriterProps) {
-  const prefersReducedMotion = useReducedMotion();
+  // The server can't know the user's motion preference, so honour it only after
+  // mount; otherwise the first client render differs from the HTML (hydration error).
+  const reducedMotionSetting = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const prefersReducedMotion = mounted && reducedMotionSetting;
   const [wordIndex, setWordIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
