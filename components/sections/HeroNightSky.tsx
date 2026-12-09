@@ -420,7 +420,9 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       const rect = parent.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones get a lower resolution cap: tiny stars stay crisp at 1.5x and the
+      // canvas has ~44% fewer pixels to clear and fill every frame than at 2x
+      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);

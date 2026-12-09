@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { ContactExact } from "@/components/contact/ContactExact";
 
 export const metadata: Metadata = {
@@ -10,11 +9,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen">
-      <PageHeader
-        title="Contact Us"
-        eyebrow="Get In Touch"
-      />
+    <div className="contact-page min-h-screen">
       <ContactExact />
     </div>
   );

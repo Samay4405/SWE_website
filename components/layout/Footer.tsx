@@ -67,10 +67,10 @@ export function Footer() {
 
   return (
     <footer
-      className="relative z-[1] border-t border-[#e9e3fb]/60"
+      className="relative z-[1] border-t border-line/60"
       style={{
         background:
-          "linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7))",
+          "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--surface-2) 70%, transparent))",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
       }}
@@ -86,7 +86,7 @@ export function Footer() {
                 fontFamily: "var(--font-display), system-ui, sans-serif",
               }}
             >
-              <span className="text-primary">SWE</span>{" "}
+              <span className="text-primary dark:text-accent-ink">SWE</span>{" "}
               <span className="text-foreground/70 font-normal text-sm">
                 MIT-WPU
               </span>

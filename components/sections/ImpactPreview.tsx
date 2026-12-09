@@ -28,7 +28,7 @@ function EditorialTestimonialRow({
       {/* ── Left Column: Author Identity ── */}
       <div className="w-full md:w-64 lg:w-72 xl:w-80 shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
         {/* Large Circular Profile Photograph */}
-        <div className="relative size-32 sm:size-36 md:size-40 lg:size-44 rounded-full overflow-hidden shrink-0 shadow-sm border border-[#E5DFEF] bg-[#F2EFF7]">
+        <div className="relative size-32 sm:size-36 md:size-40 lg:size-44 rounded-full overflow-hidden shrink-0 shadow-sm border border-[#E5DFEF] dark:border-line bg-[#F2EFF7] dark:bg-surface-2">
           {story.photograph ? (
             <Image
               src={story.photograph}
@@ -55,7 +55,7 @@ function EditorialTestimonialRow({
 
         {/* Full Name */}
         <h3
-          className="mt-5 sm:mt-6 text-xl sm:text-2xl font-semibold text-[#1e1033] tracking-tight leading-snug"
+          className="mt-5 sm:mt-6 text-xl sm:text-2xl font-semibold text-ink tracking-tight leading-snug"
           style={{
             fontFamily: "var(--font-display), system-ui, sans-serif",
           }}
@@ -65,7 +65,7 @@ function EditorialTestimonialRow({
 
         {/* Designation / Role in SWE */}
         <p
-          className="mt-2 text-xs sm:text-sm font-medium text-[#6d28d9] tracking-normal leading-relaxed"
+          className="mt-2 text-xs sm:text-sm font-medium text-accent-ink tracking-normal leading-relaxed"
           style={{
             fontFamily: "var(--font-sans), system-ui, sans-serif",
           }}
@@ -77,19 +77,19 @@ function EditorialTestimonialRow({
       {/* ── Right Column: Complete Testimonial Text ── */}
       <div className="flex-1 min-w-0 mt-8 md:mt-0 md:pl-10 lg:pl-16 xl:pl-20 text-left">
         <div
-          className="space-y-4 sm:space-y-5 text-base sm:text-[1.05rem] md:text-[1.1rem] leading-[1.8] sm:leading-[1.85] text-[#3d3752] font-normal"
+          className="space-y-4 sm:space-y-5 text-base sm:text-[1.05rem] md:text-[1.1rem] leading-[1.8] sm:leading-[1.85] text-[#3d3752] dark:text-ink/85 font-normal"
           style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
         >
           {paragraphs.map((paragraph, index) => (
             <p key={index}>
               {index === 0 && (
-                <span className="text-xl sm:text-2xl font-serif text-[#6d28d9] leading-none mr-1 select-none">
+                <span className="text-xl sm:text-2xl font-serif text-accent-ink leading-none mr-1 select-none">
                   &ldquo;
                 </span>
               )}
               {paragraph}
               {index === paragraphs.length - 1 && (
-                <span className="text-xl sm:text-2xl font-serif text-[#6d28d9] leading-none ml-1 select-none">
+                <span className="text-xl sm:text-2xl font-serif text-accent-ink leading-none ml-1 select-none">
                   &rdquo;
                 </span>
               )}
@@ -149,20 +149,20 @@ export function ImpactPreview() {
           {/* Heading */}
           <motion.h1
             variants={fadeUpVariant}
-            className="mb-4 text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+            className="mb-4 text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-ink leading-[1.08]"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",
             }}
           >
             Stories That{" "}
-            <span className="font-accent text-[#6d28d9]">Stay</span>
+            <span className="font-accent text-accent-ink">Stay</span>
           </motion.h1>
 
           {/* Subtitle */}
           <motion.p
             variants={fadeUpVariant}
-            className="text-base sm:text-lg lg:text-xl text-[#6b6385] tracking-tight font-light leading-relaxed max-w-2xl mx-auto"
+            className="text-base sm:text-lg lg:text-xl text-ink-soft tracking-tight font-light leading-relaxed max-w-2xl mx-auto"
             style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
           >
             A collection of voices, experiences and heartfelt words from the people who make SWE special.
@@ -182,7 +182,7 @@ export function ImpactPreview() {
               <EditorialTestimonialRow story={story} />
               {index < alumniStories.length - 1 && (
                 <div
-                  className="w-full h-px bg-[#e9e3fb] my-14 sm:my-20 lg:my-24"
+                  className="w-full h-px bg-line my-14 sm:my-20 lg:my-24"
                   aria-hidden="true"
                 />
               )}

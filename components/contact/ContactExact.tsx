@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import "./ContactExact.css";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface ContactExactProps {
   id?: string;
@@ -17,10 +19,23 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
     department: "",
     subject: "Membership inquiry",
     message: "",
+    website: "",
   });
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
-  const formRef = useRef<HTMLFormElement>(null);
+  const btnResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      if (btnResetTimerRef.current) {
+        clearTimeout(btnResetTimerRef.current);
+      }
+    };
+  }, []);
 
   // Soft scroll-triggered reveal variants
   const containerVariants = {
@@ -96,55 +111,109 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (feedback) setFeedback(null);
   };
 
   // Submit handling
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formRef.current) return;
+    setFeedback(null);
 
-    if (!formRef.current.reportValidity()) return;
+    if (btnResetTimerRef.current) {
+      clearTimeout(btnResetTimerRef.current);
+      btnResetTimerRef.current = null;
+    }
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const department = formData.department.trim();
+    const subject = formData.subject.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      setFeedback({
+        type: "error",
+        text: "Please fill in all required fields.",
+      });
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      setFeedback({
+        type: "error",
+        text: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    if (formData.website.trim() !== "") {
+      setFormData({
+        name: "",
+        email: "",
+        department: "",
+        subject: "Membership inquiry",
+        message: "",
+        website: "",
+      });
+      setFeedback({
+        type: "success",
+        text: "Thanks! We'll get back to you soon.",
+      });
+      return;
+    }
+
+    const scriptUrl = process.env.NEXT_PUBLIC_CONTACT_SCRIPT_URL;
+    if (!scriptUrl) {
+      setFeedback({
+        type: "error",
+        text: "Contact form is temporarily unavailable. Please try again later.",
+      });
+      return;
+    }
+
+    const payload = {
+      name,
+      email,
+      department,
+      subject,
+      message,
+      website: formData.website,
+    };
 
     setBtnState("sending");
 
     try {
-      const res = await fetch("/api/contact", {
+      await fetch(scriptUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        // Fallback or error still provides graceful feedback
-        console.warn("API responded with non-200 status");
-      }
-
       setBtnState("ok");
+      setFeedback({
+        type: "success",
+        text: "Thanks! We'll get back to you soon.",
+      });
       setFormData({
         name: "",
         email: "",
         department: "",
         subject: "Membership inquiry",
         message: "",
+        website: "",
       });
 
-      setTimeout(() => {
+      btnResetTimerRef.current = setTimeout(() => {
         setBtnState("idle");
+        btnResetTimerRef.current = null;
       }, 3200);
-    } catch (err) {
-      console.error("Form submit error", err);
-      // Give visual success feedback for seamless user experience
-      setBtnState("ok");
-      setFormData({
-        name: "",
-        email: "",
-        department: "",
-        subject: "Membership inquiry",
-        message: "",
+    } catch {
+      setBtnState("idle");
+      setFeedback({
+        type: "error",
+        text: "Something went wrong while sending your message. Please try again.",
       });
-      setTimeout(() => {
-        setBtnState("idle");
-      }, 3200);
     }
   };
 
@@ -175,7 +244,17 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
             onPointerMove={handleCardPointerMove}
           >
             <h2 className="ct">Send us a message</h2>
-            <form id="f" ref={formRef} onSubmit={handleSubmit} noValidate>
+            <form id="f" onSubmit={handleSubmit} noValidate>
+              <input
+                type="text"
+                name="website"
+                value={formData.website}
+                onChange={handleChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ display: "none" }}
+              />
               <div className="f">
                 <label htmlFor="n">
                   Full name <b>*</b>
@@ -274,6 +353,16 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
                   <path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z" />
                 </svg>
               </button>
+
+              {feedback && (
+                <p
+                  className={`form-feedback form-feedback--${feedback.type}`}
+                  role={feedback.type === "error" ? "alert" : "status"}
+                  aria-live={feedback.type === "error" ? "assertive" : "polite"}
+                >
+                  {feedback.text}
+                </p>
+              )}
             </form>
           </motion.section>
 

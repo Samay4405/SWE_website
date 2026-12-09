@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Typewriter } from "@/components/ui/Typewriter";
-import { cormorantGaramond, plexMono } from "@/lib/fonts";
+import { cormorantGaramond } from "@/lib/fonts";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { HeroNightSky } from "./HeroNightSky";
 import { HeroHorizonScene } from "./HeroHorizonScene";
@@ -30,6 +30,8 @@ export function Hero() {
       const p = Math.max(0, Math.min(1, -rect.top / travel));
       scrollProgressRef.current = p;
       section.style.setProperty("--scroll-p", reducedMotion ? "0" : p.toFixed(4));
+      // Lets CSS drop the scroll cue (and its loop) once the visitor has started scrolling
+      section.toggleAttribute("data-scrolled", p > 0.12);
     };
 
     const onScroll = () => {
@@ -38,11 +40,19 @@ export function Hero() {
       }
     };
 
+    // Pause the CSS loops (wave drift, scroll cue) while the hero is off-screen,
+    // matching the star canvas, which already stops its own loop
+    const observer = new IntersectionObserver(([entry]) => {
+      section.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(section);
+
     updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -52,7 +62,7 @@ export function Hero() {
   return (
     <section
       ref={heroRef}
-      className={`hero-dawn ${cormorantGaramond.variable} ${plexMono.variable}`}
+      className={`hero-dawn ${cormorantGaramond.variable}`}
       aria-labelledby="hero-title"
     >
       {/* Continuous Night-to-Sunrise atmospheric sky canvas */}
@@ -76,8 +86,10 @@ export function Hero() {
             <span aria-hidden="true" className="hero-dawn__rule" />
           </p>
 
-          <h1 id="hero-title" className="hero-dawn__title hero-dawn__in" style={{ animationDelay: "0.18s" }}>
-            <span className="hero-dawn__line">Society of Women</span>
+          <h1 id="hero-title" className="hero-dawn__title">
+            <span className="hero-dawn__line">
+              Society of <em className="hero-dawn__focus">Women</em>
+            </span>
             <span className="hero-dawn__line">Engineers</span>
           </h1>
 
@@ -124,6 +136,9 @@ export function Hero() {
             </a>
           </div>
         </div>
+
+        {/* Thin scroll cue: hints that the scene continues, fades as scrolling starts */}
+        <span className="hero-dawn__cue" aria-hidden="true" />
       </div>
 
       {/* Seamless sunrise-to-daylight atmospheric corridor melting cleanly into pure white */}

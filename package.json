@@ -20,7 +20,7 @@
     "framer-motion": "^14.1.0",
     "gsap": "^3.15.0",
     "lucide-react": "^1.66.0",
-    "next": "^16.4.3",
+    "next": "^16.5.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.1",
     "recharts": "^3.10.1",
@@ -36,7 +36,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^4.0.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^0.2.4",
     "tailwindcss": "^4",
     "typescript": "^5"

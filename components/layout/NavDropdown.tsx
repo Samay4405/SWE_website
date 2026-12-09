@@ -43,7 +43,7 @@ export function NavDropdown({
             transition: { duration: 0.38, ease: EASE, staggerChildren: 0.035, delayChildren: 0.04 },
           },
         }}
-        className="m-0 min-w-[15rem] origin-top list-none rounded-2xl border border-white/70 bg-white/75 p-2 shadow-[0_24px_60px_-18px_rgba(46,16,101,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-[#6d28d9]/10 backdrop-blur-2xl backdrop-saturate-150"
+        className="m-0 min-w-[15rem] origin-top list-none rounded-2xl border border-(--glass-border) bg-(--glass) p-2 shadow-[0_24px_60px_-18px_rgb(var(--shadow-color)/0.32),inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-accent-ink/10 backdrop-blur-2xl backdrop-saturate-150"
       >
         {link.sections?.map((section) => (
           <motion.li
@@ -59,12 +59,12 @@ export function NavDropdown({
                 onSelect();
                 if (pathname === link.href && scrollToSection(section.id)) e.preventDefault();
               }}
-              className="group/item flex items-center justify-between gap-6 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[0.85rem] tracking-[0.02em] text-[#4a4263] no-underline outline-none transition-colors duration-200 hover:bg-[#6d28d9]/10 hover:text-[#1e1033] focus-visible:bg-[#6d28d9]/10 focus-visible:text-[#1e1033]"
+              className="group/item flex items-center justify-between gap-6 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[0.85rem] tracking-[0.02em] text-ink-soft no-underline outline-none transition-colors duration-200 hover:bg-accent-ink/10 hover:text-ink focus-visible:bg-accent-ink/10 focus-visible:text-ink"
             >
               {section.label}
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-3.5 -translate-x-1 text-[#6d28d9] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100"
+                className="size-3.5 -translate-x-1 text-accent-ink opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100"
               />
             </Link>
           </motion.li>

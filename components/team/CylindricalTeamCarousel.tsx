@@ -171,13 +171,13 @@ export function CylindricalTeamCarousel({
         <div
           className={`pointer-events-none absolute left-0 top-0 bottom-0 ${
             isHeads ? "w-4 sm:w-6" : "w-8 sm:w-14 md:w-16"
-          } bg-gradient-to-r from-[#FCFBFE] to-transparent z-10`}
+          } bg-gradient-to-r from-[#FCFBFE] dark:from-page to-transparent z-10`}
           aria-hidden="true"
         />
         <div
           className={`pointer-events-none absolute right-0 top-0 bottom-0 ${
             isHeads ? "w-4 sm:w-6" : "w-8 sm:w-14 md:w-16"
-          } bg-gradient-to-l from-[#FCFBFE] to-transparent z-10`}
+          } bg-gradient-to-l from-[#FCFBFE] dark:from-page to-transparent z-10`}
           aria-hidden="true"
         />
 
@@ -228,9 +228,9 @@ export function CylindricalTeamCarousel({
                 >
                   {/* ── Profile Card: 65% Photo + 35% Information Panel ── */}
                   <div
-                    className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#e9e3fb] shadow-[0_14px_36px_-16px_rgba(109,40,217,0.14)] transition-all duration-300 hover:border-[#6d28d9]/40 hover:shadow-[0_20px_48px_-12px_rgba(109,40,217,0.22)]"
+                    className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line shadow-[0_14px_36px_-16px_rgba(109,40,217,0.14)] transition-all duration-300 hover:border-accent-ink/40 hover:shadow-[0_20px_48px_-12px_rgba(109,40,217,0.22)]"
                     style={{
-                      background: "rgba(255, 255, 255, 0.85)",
+                      background: "var(--glass-strong)",
                       backdropFilter: "blur(10px)",
                       WebkitBackdropFilter: "blur(10px)",
                       transformStyle: "flat",
@@ -241,7 +241,7 @@ export function CylindricalTeamCarousel({
                   >
                     {/* UPPER SECTION — Member Photograph (At least 65% of total card height) */}
                     <div
-                      className="relative w-full overflow-hidden bg-[#F4F1F8] flex-shrink-0"
+                      className="relative w-full overflow-hidden bg-[#F4F1F8] dark:bg-surface-2 flex-shrink-0"
                       style={{
                         height: `${photoHeight}px`,
                       }}
@@ -277,7 +277,7 @@ export function CylindricalTeamCarousel({
                         usesCompactDimensions
                           ? "px-3.5 py-2.5 sm:px-4 sm:py-3"
                           : "px-4 py-3 sm:px-5 sm:py-3.5"
-                      } text-left border-t border-[#e9e3fb]`}
+                      } text-left border-t border-line`}
                       style={{
                         WebkitFontSmoothing: "antialiased",
                         MozOsxFontSmoothing: "grayscale",
@@ -291,7 +291,7 @@ export function CylindricalTeamCarousel({
                           usesCompactDimensions
                             ? "text-[15px] sm:text-[16px]"
                             : "text-[16px] sm:text-[17.5px]"
-                        } font-semibold tracking-tight text-[#1e1033] leading-tight truncate`}
+                        } font-semibold tracking-tight text-ink leading-tight truncate`}
                         style={{
                           fontFamily: "var(--font-display), system-ui, sans-serif",
                         }}
@@ -305,20 +305,20 @@ export function CylindricalTeamCarousel({
                           usesCompactDimensions
                             ? "text-[9.5px] sm:text-[10px] tracking-[0.14em]"
                             : "text-[10.5px] sm:text-[11px] tracking-[0.14em]"
-                        } font-normal uppercase text-[#6b6385] line-clamp-1`}
+                        } font-normal uppercase text-ink-soft line-clamp-1`}
                       >
                         {member.designation}
                       </p>
 
                       {/* Personal Quote (Clear medium weight italic, high contrast charcoal) */}
                       <div className="mt-1 sm:mt-1.5 flex items-start gap-1">
-                        <Quote className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#6d28d9] flex-shrink-0 mt-0.5 stroke-[2.2]" />
+                        <Quote className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-accent-ink flex-shrink-0 mt-0.5 stroke-[2.2]" />
                         <p
                           className={`${
                             usesCompactDimensions
                               ? "text-[11px] sm:text-[11.5px]"
                               : "text-[11.5px] sm:text-[12px]"
-                          } leading-tight sm:leading-snug text-[#2E2A40] italic font-medium line-clamp-2`}
+                          } leading-tight sm:leading-snug text-[#2E2A40] dark:text-ink italic font-medium line-clamp-2`}
                           style={{
                             fontFamily: "var(--font-sans), system-ui, sans-serif",
                           }}
@@ -342,7 +342,7 @@ export function CylindricalTeamCarousel({
             type="button"
             onClick={() => rotateToStep("prev")}
             aria-label="Rotate carousel to previous member"
-            className="group flex h-9 w-9 items-center justify-center rounded-full border border-[#e9e3fb] bg-white/80 backdrop-blur-xs text-[#6d28d9] shadow-sm transition-all duration-200 hover:border-[#6d28d9] hover:bg-[#f3edff] hover:text-[#1e1033] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9]"
+            className="group flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
           >
             <ChevronLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
           </button>
@@ -350,7 +350,7 @@ export function CylindricalTeamCarousel({
             type="button"
             onClick={() => rotateToStep("next")}
             aria-label="Rotate carousel to next member"
-            className="group flex h-9 w-9 items-center justify-center rounded-full border border-[#e9e3fb] bg-white/80 backdrop-blur-xs text-[#6d28d9] shadow-sm transition-all duration-200 hover:border-[#6d28d9] hover:bg-[#f3edff] hover:text-[#1e1033] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9]"
+            className="group flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
           >
             <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </button>

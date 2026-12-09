@@ -101,7 +101,7 @@ export function About() {
             {/* 1. Expressive Editorial Heading */}
             <motion.h2
               variants={fadeUpVariant}
-              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 letterSpacing: "-0.03em",
@@ -121,12 +121,12 @@ export function About() {
             {/* 3. Editorial Description */}
             <motion.div variants={fadeUpVariant} className="mt-6 sm:mt-7 space-y-4 text-left">
               <p
-                className="text-[15px] sm:text-base lg:text-[16.5px] leading-[1.75] text-[#6b6385] font-light"
+                className="text-[15px] sm:text-base lg:text-[16.5px] leading-[1.75] text-ink-soft font-light"
                 style={{
                   fontFamily: "var(--font-sans), system-ui, sans-serif",
                 }}
               >
-                <span className="font-semibold text-[#1e1033]">
+                <span className="font-semibold text-ink">
                   The Society of Women Engineers (SWE), MIT-WPU,
                 </span>{" "}
                 is a student-led chapter encouraging learning, collaboration
@@ -135,7 +135,7 @@ export function About() {
               </p>
 
               <p
-                className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.75] text-[#6b6385] font-light"
+                className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.75] text-ink-soft font-light"
                 style={{
                   fontFamily: "var(--font-sans), system-ui, sans-serif",
                 }}
@@ -163,7 +163,7 @@ export function About() {
               {/* Optional Subtle Offset Background Backdrop in Muted Lavender */}
               <motion.div
                 variants={backdropShapeVariant}
-                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] via-[#F4F1FA] to-[#FAF8FD] border border-[#E6E0F1]/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
+                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] dark:from-surface-3 via-[#F4F1FA] dark:via-surface-2 to-[#FAF8FD] dark:to-surface-2 border border-[#E6E0F1]/70 dark:border-line/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
                 aria-hidden="true"
               />
 
@@ -178,9 +178,9 @@ export function About() {
                         transition: { duration: 0.5, ease: "easeOut" },
                       }
                 }
-                className="group relative w-full overflow-hidden rounded-[22px] sm:rounded-[28px] border border-[#e9e3fb] shadow-[0_20px_50px_-20px_rgba(109,40,217,0.18)] transition-shadow duration-500 hover:shadow-[0_28px_65px_-18px_rgba(109,40,217,0.24)] p-2 sm:p-2.5"
+                className="group relative w-full overflow-hidden rounded-[22px] sm:rounded-[28px] border border-line shadow-[0_20px_50px_-20px_rgba(109,40,217,0.18)] transition-shadow duration-500 hover:shadow-[0_28px_65px_-18px_rgba(109,40,217,0.24)] p-2 sm:p-2.5"
                 style={{
-                  background: "rgba(255, 255, 255, 0.6)",
+                  background: "var(--glass-soft)",
                   backdropFilter: "blur(10px)",
                   WebkitBackdropFilter: "blur(10px)",
                 }}
@@ -201,7 +201,7 @@ export function About() {
                     aria-hidden="true"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[28px] ring-1 ring-inset ring-black/5"
+                    className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[28px] ring-1 ring-inset ring-black/5 dark:ring-white/6"
                     aria-hidden="true"
                   />
                 </div>

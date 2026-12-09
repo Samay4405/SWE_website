@@ -26,6 +26,10 @@
   padding: 80px 24px;
 }
 
+.contact-page .contact-scope .page {
+  padding-top: 48px;
+}
+
 .contact-scope .eb {
   letter-spacing: 0.32em;
   font-size: 0.68rem;
@@ -305,6 +309,28 @@
   background: linear-gradient(90deg, #6d28d9, #8b5cf6);
 }
 
+.contact-scope .form-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.contact-scope .form-feedback--success {
+  background: #f5f0ff;
+  border: 1px solid rgba(109, 40, 217, 0.24);
+  color: var(--pu);
+}
+
+.contact-scope .form-feedback--error {
+  background: #fdf2f6;
+  border: 1px solid rgba(190, 24, 93, 0.24);
+  color: #9d174d;
+}
+
 .contact-scope .row {
   display: flex;
   gap: 18px;
@@ -396,4 +422,94 @@
   .contact-scope form {
     grid-template-columns: 1fr;
   }
+}
+
+/* ─────────────────────────────────────────────
+   Dark mode — remaps the local palette onto the site's midnight tokens
+   ───────────────────────────────────────────── */
+.dark .contact-scope {
+  --pu: var(--purple);
+  --soft: var(--soft-lilac);
+  --ink: var(--ink);
+  --mute: var(--muted-text);
+  --line: var(--line);
+}
+
+.dark .contact-scope .status {
+  background: var(--glass-soft);
+}
+
+.dark .contact-scope .card {
+  background: rgba(19, 26, 51, 0.72);
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.04);
+}
+
+.dark .contact-scope .card:hover {
+  box-shadow:
+    0 24px 60px -18px rgba(2, 4, 14, 0.8),
+    0 0 40px -12px rgba(124, 58, 237, 0.28);
+}
+
+.dark .contact-scope input,
+.dark .contact-scope select,
+.dark .contact-scope textarea {
+  background-color: rgba(11, 16, 34, 0.65);
+  border-color: var(--line-strong);
+}
+
+.dark .contact-scope input::placeholder,
+.dark .contact-scope textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.dark .contact-scope input:focus,
+.dark .contact-scope select:focus,
+.dark .contact-scope textarea:focus {
+  background-color: rgba(11, 16, 34, 0.9);
+  box-shadow:
+    0 0 0 4px rgba(167, 139, 250, 0.16),
+    0 8px 24px rgba(2, 4, 14, 0.5);
+}
+
+/* Dropdown chevron in lilac (the light one is a dark violet data-URI) */
+.dark .contact-scope select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a78bfa' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+.dark .contact-scope select option {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* The near-black send button would vanish on the dark page: use the brand violet */
+.dark .contact-scope .send {
+  background: linear-gradient(90deg, #5b21b6, var(--brand));
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.18);
+}
+
+.dark .contact-scope .send:hover,
+.dark .contact-scope .send.ok {
+  background: linear-gradient(90deg, var(--brand), #8b5cf6);
+  box-shadow: 0 12px 34px -6px rgba(124, 58, 237, 0.55);
+}
+
+.dark .contact-scope .form-feedback--success {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+.dark .contact-scope .form-feedback--error {
+  background: rgba(190, 24, 93, 0.14);
+  border-color: rgba(244, 114, 182, 0.3);
+  color: #f9a8d4;
+}
+
+.dark .contact-scope .ic {
+  background: var(--surface-3);
+}
+
+/* White icon on the lilac accent would fail contrast: use the brand fill on hover */
+.dark .contact-scope .row:hover .ic {
+  background: var(--brand);
+  box-shadow: 0 8px 22px -4px rgba(124, 58, 237, 0.55);
 }

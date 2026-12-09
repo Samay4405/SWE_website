@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { Cormorant_Garamond, Instrument_Serif, Inter } from "next/font/google";
 
 export const inter = Inter({
   subsets: ["latin"],
@@ -24,10 +24,3 @@ export const cormorantGaramond = Cormorant_Garamond({
   weight: ["400", "500", "600"],
 });
 
-/** Annotation face for refined technical metadata & coordinates */
-export const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-annot",
-  display: "swap",
-  weight: ["400", "500"],
-});
