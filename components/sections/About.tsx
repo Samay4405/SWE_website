@@ -1,191 +1,214 @@
 "use client";
 
-import { Code2, Compass, HeartHandshake, Briefcase, Globe2, MapPin, Building2, ArrowRight } from "lucide-react";
-import { ScrollReveal, ScrollRevealItem } from "@/components/shared/ScrollReveal";
+import { motion, useReducedMotion } from "framer-motion";
+import { PixelImage } from "@/registry/magicui/pixel-image";
 
-const focusAreas = [
-  {
-    icon: Code2,
-    title: "Technical Excellence",
-    description:
-      "Deep-dive workshops in AI, full-stack engineering, cloud architecture, and competitive hackathons built to cultivate industry-ready technical skills.",
-    tag: "Workshops & Hackathons",
-  },
-  {
-    icon: Compass,
-    title: "Leadership Development",
-    description:
-      "Student-run committees, public speaking training, and project management roles empowering members to lead technical teams with confidence.",
-    tag: "Initiatives & Management",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Inclusive Community",
-    description:
-      "A supportive, peer-driven sisterhood of engineers sharing resources, academic mentorship, interview prep, and collaborative research.",
-    tag: "Mentorship & Culture",
-  },
-  {
-    icon: Briefcase,
-    title: "Career Advancement",
-    description:
-      "Direct exposure to multinational tech sponsors, resume critiques, panel talks with senior women leaders, and exclusive hiring pipelines.",
-    tag: "Networking & Placements",
-  },
-];
-
-const tiers = [
-  {
-    level: "Global Footprint",
-    name: "SWE Global",
-    detail: "40,000+ members across 400+ collegiate & professional chapters worldwide since 1950.",
-    icon: Globe2,
-    badge: "Est. 1950",
-  },
-  {
-    level: "National Network",
-    name: "SWE India",
-    detail: "Unifying premier technical institutions and Fortune 500 corporate partners across the country.",
-    icon: Building2,
-    badge: "All-India",
-  },
-  {
-    level: "Local Impact",
-    name: "MIT-WPU Chapter",
-    detail: "Pune's active chapter fostering student engineering breakthroughs, hackathons, and outreach.",
-    icon: MapPin,
-    badge: "Pune, India",
-    highlight: true,
-  },
-];
+/* ─────────────────────────────────────────────────────────────
+   ABOUT US SECTION — SWE MIT-WPU
+   Editorial two-column layout:
+   - 45% LEFT: expressive editorial heading and refined description.
+   - 55% RIGHT: high-resolution SWE group photograph in a refined
+     asymmetric editorial frame with subtle lavender backdrop.
+   ───────────────────────────────────────────────────────────── */
 
 export function About() {
+  const prefersReducedMotion = useReducedMotion();
+
+  // Left Column Animation Variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.14,
+        delayChildren: 0.1,
+      },
+    },
+  };
+
+  const fadeUpVariant = {
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 26,
+      filter: prefersReducedMotion ? "none" : "blur(4px)",
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.85,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
+  };
+
+  // Right Column Image Frame Animation Variants
+  const photoRevealVariant = {
+    hidden: {
+      opacity: 0,
+      y: prefersReducedMotion ? 0 : 32,
+      scale: prefersReducedMotion ? 1 : 0.98,
+      filter: prefersReducedMotion ? "none" : "blur(6px)",
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.95,
+        ease: [0.16, 1, 0.3, 1] as const,
+        delay: 0.15,
+      },
+    },
+  };
+
+  const backdropShapeVariant = {
+    hidden: { opacity: 0, scale: 0.92, rotate: -1 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      rotate: 0,
+      transition: {
+        duration: 1.1,
+        ease: [0.16, 1, 0.3, 1] as const,
+        delay: 0.05,
+      },
+    },
+  };
+
   return (
-    <section id="about" className="section-padding bg-background border-b border-border/60">
-      <div className="section-container">
-        {/* Section Header */}
-        <ScrollReveal className="max-w-3xl mb-16 md:mb-24">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-muted/50 text-xs font-mono font-medium text-muted-foreground mb-4">
-            <span>01 // ABOUT THE CHAPTER</span>
-          </div>
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6"
-            style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}
+    <section
+      id="about"
+      className="relative w-full bg-transparent overflow-hidden select-none scroll-mt-20 py-20 sm:py-24 md:py-28 lg:py-32"
+      aria-label="About SWE MIT-WPU"
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 relative z-10">
+        {/* ── 45 / 55 Two-Column Composition ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
+          
+          {/* ═══════════════════════════════════════════════════════════════
+              LEFT COLUMN — TEXT CONTENT (~45% on desktop)
+             ═══════════════════════════════════════════════════════════════ */}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="lg:col-span-5 flex flex-col justify-center text-left"
           >
-            A global movement with a deeply personal collegiate home.
-          </h2>
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-            The Society of Women Engineers (SWE) is the world’s largest advocate and catalyst for change for women in engineering and technology. 
-            At MIT World Peace University, Pune, our student chapter transforms that global legacy into tangible student opportunities: 
-            building real projects, publishing research, hosting flagship symposiums, and championing diversity in STEM.
-          </p>
-        </ScrollReveal>
+            {/* 1. Expressive Editorial Heading */}
+            <motion.h2
+              variants={fadeUpVariant}
+              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+              style={{
+                fontFamily: "var(--font-display), system-ui, sans-serif",
+                letterSpacing: "-0.03em",
+              }}
+            >
+              <span>More Than Just </span>
+              <span
+                className="font-accent"
+                style={{
+                  fontFamily: "var(--font-accent), Georgia, serif",
+                }}
+              >
+                Engineering
+              </span>
+            </motion.h2>
 
-        {/* Part 2: Global → India → MIT-WPU Connecting Tier Diagram */}
-        <div className="mb-20 md:mb-28">
-          <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-6">
-            // Organizational Heritage
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {tiers.map((tier, idx) => {
-              const Icon = tier.icon;
-              return (
-                <ScrollReveal
-                  key={tier.name}
-                  delay={idx * 0.1}
-                  className={`relative p-6 sm:p-8 rounded-lg border transition-all duration-300 ${
-                    tier.highlight
-                      ? "border-primary bg-primary/[0.03] shadow-[0_0_24px_rgba(74,58,255,0.08)]"
-                      : "border-border bg-card hover:border-foreground/20"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                      {tier.level}
-                    </span>
-                    <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-medium ${
-                        tier.highlight
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {tier.badge}
-                    </span>
-                  </div>
+            {/* 3. Editorial Description */}
+            <motion.div variants={fadeUpVariant} className="mt-6 sm:mt-7 space-y-4 text-left">
+              <p
+                className="text-[15px] sm:text-base lg:text-[16.5px] leading-[1.75] text-[#6b6385] font-light"
+                style={{
+                  fontFamily: "var(--font-sans), system-ui, sans-serif",
+                }}
+              >
+                <span className="font-semibold text-[#1e1033]">
+                  The Society of Women Engineers (SWE), MIT-WPU,
+                </span>{" "}
+                is a student-led chapter encouraging learning, collaboration
+                and innovation while empowering women to explore opportunities
+                in STEM.
+              </p>
 
-                  <div className="flex items-center gap-3 mb-3">
-                    <div
-                      className={`p-2 rounded-md ${
-                        tier.highlight
-                          ? "bg-primary/10 text-primary"
-                          : "bg-muted text-foreground"
-                      }`}
-                    >
-                      <Icon className="size-5" />
-                    </div>
-                    <h3
-                      className="text-xl font-bold text-foreground tracking-tight"
-                      style={{
-                        fontFamily: "var(--font-display), system-ui, sans-serif",
-                      }}
-                    >
-                      {tier.name}
-                    </h3>
-                  </div>
+              <p
+                className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.75] text-[#6b6385] font-light"
+                style={{
+                  fontFamily: "var(--font-sans), system-ui, sans-serif",
+                }}
+              >
+                Open to students of all genders, SWE is a space to grow, build
+                confidence, develop leadership and create a more inclusive
+                engineering community.
+              </p>
+            </motion.div>
 
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {tier.detail}
-                  </p>
+          </motion.div>
 
-                  {idx < tiers.length - 1 && (
-                    <div className="hidden md:block absolute -right-3 top-1/2 -translate-y-1/2 z-20 bg-background border border-border rounded-full p-1 text-muted-foreground">
-                      <ArrowRight className="size-3" />
-                    </div>
-                  )}
-                </ScrollReveal>
-              );
-            })}
-          </div>
-        </div>
+          {/* ═══════════════════════════════════════════════════════════════
+              RIGHT COLUMN — SWE PHOTOGRAPH (~55% on desktop)
+             ═══════════════════════════════════════════════════════════════ */}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            className="lg:col-span-7 relative w-full flex items-center justify-center lg:justify-end"
+          >
+            <div className="relative w-full max-w-[620px] lg:max-w-none">
+              
+              {/* Optional Subtle Offset Background Backdrop in Muted Lavender */}
+              <motion.div
+                variants={backdropShapeVariant}
+                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] via-[#F4F1FA] to-[#FAF8FD] border border-[#E6E0F1]/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
+                aria-hidden="true"
+              />
 
-        {/* Part 3: Four Focus Areas 2x2 Grid */}
-        <div>
-          <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-6">
-            // Core Strategic Pillars
-          </div>
-          <ScrollReveal stagger className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {focusAreas.map((area) => {
-              const Icon = area.icon;
-              return (
-                <ScrollRevealItem key={area.title}>
-                  <div className="h-full p-6 sm:p-8 rounded-lg border border-border bg-card hover:border-foreground/30 transition-all duration-300 flex flex-col justify-between group">
-                    <div>
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="p-3 rounded-lg bg-muted/60 text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-200">
-                          <Icon className="size-6" />
-                        </div>
-                        <span className="text-xs font-mono text-muted-foreground bg-muted/40 px-2.5 py-1 rounded">
-                          {area.tag}
-                        </span>
-                      </div>
-                      <h4
-                        className="text-xl font-bold text-foreground mb-3 tracking-tight"
-                        style={{
-                          fontFamily: "var(--font-display), system-ui, sans-serif",
-                        }}
-                      >
-                        {area.title}
-                      </h4>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {area.description}
-                      </p>
-                    </div>
-                  </div>
-                </ScrollRevealItem>
-              );
-            })}
-          </ScrollReveal>
+              {/* Editorial Frame with Asymmetric Softly Rounded Corners */}
+              <motion.div
+                variants={photoRevealVariant}
+                whileHover={
+                  prefersReducedMotion
+                    ? {}
+                    : {
+                        scale: 1.015,
+                        transition: { duration: 0.5, ease: "easeOut" },
+                      }
+                }
+                className="group relative w-full overflow-hidden rounded-[22px] sm:rounded-[28px] border border-[#e9e3fb] shadow-[0_20px_50px_-20px_rgba(109,40,217,0.18)] transition-shadow duration-500 hover:shadow-[0_28px_65px_-18px_rgba(109,40,217,0.24)] p-2 sm:p-2.5"
+                style={{
+                  background: "rgba(255, 255, 255, 0.6)",
+                  backdropFilter: "blur(10px)",
+                  WebkitBackdropFilter: "blur(10px)",
+                }}
+              >
+                {/* Responsive Aspect Ratio Container with PixelImage */}
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/9.6] lg:aspect-[16/10.2] overflow-hidden rounded-[16px] sm:rounded-[20px] bg-transparent">
+                  <PixelImage
+                    src="/images/about/swe-expo.png"
+                    alt="Students visiting Society of Women Engineers displays at an engineering event"
+                    customGrid={{ rows: 4, cols: 6 }}
+                    grayscaleAnimation
+                    className="w-full h-full"
+                  />
+
+                  {/* Soft Editorial Edge Vignette Overlay */}
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-60"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[28px] ring-1 ring-inset ring-black/5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+
         </div>
       </div>
     </section>

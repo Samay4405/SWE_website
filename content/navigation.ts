@@ -1,12 +1,40 @@
 import type { NavLink } from "./types";
 
 export const navLinks: NavLink[] = [
-  { label: "About", href: "#about", isSection: true },
-  { label: "Events", href: "/events" },
-  { label: "Team", href: "/team" },
-  { label: "Impact", href: "/impact" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Contact", href: "/contact" },
+  {
+    label: "Home",
+    href: "/",
+    isSection: false,
+    sections: [
+      { label: "Newsletter", id: "newsletter" },
+      { label: "About Us", id: "about" },
+      { label: "Events", id: "events" },
+      { label: "Contact Us", id: "contact" },
+    ],
+  },
+  {
+    label: "About",
+    href: "/about",
+    isSection: false,
+    sections: [
+      { label: "Mission", id: "mission" },
+      { label: "SWE Member Benefits", id: "member-benefits" },
+      { label: "What We Do", id: "what-we-do" },
+    ],
+  },
+  { label: "Events", href: "/events", isSection: false },
+  {
+    label: "Team",
+    href: "/team",
+    isSection: false,
+    sections: [
+      { label: "The Core", id: "core" },
+      { label: "The Heads", id: "heads" },
+    ],
+  },
+  { label: "Impact", href: "/impact", isSection: false },
+  { label: "Gallery", href: "/gallery", isSection: false },
+  { label: "Contact", href: "/contact", isSection: false },
 ];
 
 export const socialLinks = [

@@ -27,6 +27,9 @@ export interface Event {
     | "networking"
     | "competition"
     | "outreach";
+  displayCategory?: string;
+  displayDate?: string;
+  displayLocation?: string;
   date: string; // ISO 8601
   location: string;
   coverImage: string;
@@ -94,4 +97,5 @@ export interface NavLink {
   label: string;
   href: string;
   isSection?: boolean; // true = scroll to section on homepage
+  sections?: { label: string; id: string }[]; // jump targets listed in the dropdown
 }

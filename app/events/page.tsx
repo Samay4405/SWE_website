@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { events } from "@/content/events";
-import { EventsDirectoryClient } from "@/components/events/EventsDirectoryClient";
+import { EventsShowcase } from "@/components/events/EventsShowcase";
 
 export const metadata: Metadata = {
-  title: "Events & Workshops",
+  title: "Events | SWE MIT-WPU",
   description:
-    "Explore upcoming and past hackathons, technical workshops, panel discussions, and networking mixers organized by SWE MIT-WPU Student Chapter in Pune.",
+    "Explore photos and moments from SWE MIT-WPU hackathons, coding workshops, STEM outreach drives, and chapter leadership summits in Pune.",
 };
 
 export default function EventsPage() {
   return (
-    <main className="min-h-screen">
-      <EventsDirectoryClient initialEvents={events} />
-    </main>
+    <div className="min-h-screen">
+      <EventsShowcase />
+    </div>
   );
 }

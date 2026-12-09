@@ -53,17 +53,18 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   /* Fonts */
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-display);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-mono: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-body), system-ui, sans-serif;
 
-  /* Custom brand colors — accessible via Tailwind classes:
-     bg-brand, text-brand-foreground, etc. */
-  --color-brand: #4A3AFF;
-  --color-brand-hover: #3D2FD9;
-  --color-brand-light: #6B5CFF;
-  --color-brand-muted: #4A3AFF1A;
+  /* Custom brand colors — accessible via Tailwind classes */
+  --color-brand: #6d28d9;
+  --color-brand-hover: #5b21b6;
+  --color-brand-light: #a78bfa;
+  --color-brand-muted: #6d28d91a;
   --color-brand-foreground: #FFFFFF;
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
 
   /* Surface token */
   --color-surface: var(--surface);
@@ -71,51 +72,72 @@
 
 :root {
   /* SWE Design System — Light Mode */
-  --background: #FAFAF9;
-  --foreground: #1A1A1A;
-  --card: #FFFFFF;
-  --card-foreground: #1A1A1A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1A1A1A;
-  --primary: #4A3AFF;
+  --ink: #1e1033;
+  --purple: #6d28d9;
+  --soft-lilac: #a78bfa;
+  --muted-text: #6b6385;
+  --line: #e9e3fb;
+  --font-display: var(--font-body), system-ui, sans-serif;
+  --background: #FDFDFC;
+  --foreground: var(--ink);
+  --card: rgba(255, 255, 255, 0.82);
+  --card-foreground: var(--ink);
+  --popover: rgba(255, 255, 255, 0.88);
+  --popover-foreground: var(--ink);
+
+  /* Brand purple */
+  --primary: var(--purple);
   --primary-foreground: #FFFFFF;
-  --secondary: #F5F5F4;
-  --secondary-foreground: #1A1A1A;
-  --muted: #F5F5F4;
-  --muted-foreground: #6B6B6B;
-  --accent: #F5F5F4;
-  --accent-foreground: #1A1A1A;
+
+  /* Soft purple tints */
+  --secondary: #f7f4ff;
+  --secondary-foreground: var(--ink);
+  --muted: #f7f4ff;
+  --muted-foreground: var(--muted-text);
+  --accent: #f3edff;
+  --accent-foreground: var(--purple);
+
+  /* Brand yellow */
+  --highlight: #DCC554;
+  --highlight-foreground: var(--ink);
+
   --destructive: #EF4444;
-  --border: #E5E5E3;
-  --input: #E5E5E3;
-  --ring: #4A3AFF;
-  --chart-1: #4A3AFF;
-  --chart-2: #6B5CFF;
-  --chart-3: #8B7FFF;
-  --chart-4: #ABA3FF;
-  --chart-5: #CBC7FF;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--purple);
+
+  --chart-1: var(--purple);
+  --chart-2: #DCC554;
+  --chart-3: var(--soft-lilac);
+  --chart-4: #A9A9AA;
+  --chart-5: var(--line);
+
   --radius: 0.5rem;
   --surface: #FFFFFF;
 
-  /* Sidebar (if ever used) */
-  --sidebar: #FAFAF9;
-  --sidebar-foreground: #1A1A1A;
-  --sidebar-primary: #4A3AFF;
+  --sidebar: #FDFDFC;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--purple);
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F5F5F4;
-  --sidebar-accent-foreground: #1A1A1A;
-  --sidebar-border: #E5E5E3;
-  --sidebar-ring: #4A3AFF;
+  --sidebar-accent: #f3edff;
+  --sidebar-accent-foreground: var(--purple);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--purple);
 }
 
 .dark {
+  --ink: #EDEDED;
+  --purple: #A78BFA;
+  --soft-lilac: #C4B5FD;
+  --muted-text: #C1B9D8;
+  --line: #403653;
   --background: #0F0F0F;
   --foreground: #EDEDED;
   --card: #171717;
   --card-foreground: #EDEDED;
   --popover: #171717;
   --popover-foreground: #EDEDED;
-  --primary: #6B5CFF;
+  --primary: var(--purple);
   --primary-foreground: #FFFFFF;
   --secondary: #1F1F1F;
   --secondary-foreground: #EDEDED;
@@ -126,14 +148,13 @@
   --destructive: #EF4444;
   --border: #2A2A2A;
   --input: #2A2A2A;
-  --ring: #6B5CFF;
-  --chart-1: #6B5CFF;
+  --ring: var(--purple);
+  --chart-1: var(--purple);
   --chart-2: #8B7FFF;
   --chart-3: #ABA3FF;
   --chart-4: #CBC7FF;
   --chart-5: #EBE9FF;
   --surface: #171717;
-
   --sidebar: #171717;
   --sidebar-foreground: #EDEDED;
   --sidebar-primary: #6B5CFF;
@@ -156,48 +177,91 @@
   html {
     @apply scroll-smooth;
     font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 400;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-white text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), system-ui, sans-serif;
+    font-family: var(--font-body), system-ui, sans-serif;
     @apply font-semibold tracking-tight text-foreground;
   }
 
-  /* Fluid typography */
-  h1 {
-    font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+  h1,
+  h2 {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: clamp(2rem, 4.6vw, 3.8rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--ink);
   }
 
-  h2 {
-    font-size: clamp(2rem, 3vw + 0.5rem, 3rem);
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+  .contact-scope h2.ct {
+    font-family: var(--font-accent), Georgia, serif !important;
   }
 
   h3 {
-    font-size: clamp(1.25rem, 2vw + 0.25rem, 1.75rem);
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 600;
     line-height: 1.3;
   }
 
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+  }
+
   p {
-    @apply leading-relaxed;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.75;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-body), system-ui, sans-serif;
+  }
+
+  .section-label {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+
+  .font-accent {
+    font-family: var(--font-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--purple);
   }
 }
 
 /* ─────────────────────────────────────────────
-   UTILITY CLASSES
+   UTILITY CLASSES & ANIMATIONS
    ───────────────────────────────────────────── */
 
 @layer utilities {
+  /* Semi-transparent frosted glass cards across all pages matching Contact card spec */
+  .bg-card {
+    background-color: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: #e9e3fb !important;
+  }
+
   /* Section container with consistent padding and max-width */
   .section-container {
     @apply mx-auto w-full max-w-[1280px] px-6 md:px-12;
@@ -211,6 +275,87 @@
   /* Text balance for headings */
   .text-balance {
     text-wrap: balance;
+  }
+
+  .hero-float {
+    animation: hero-float 9s ease-in-out infinite;
+  }
+
+  .hero-float-delayed {
+    animation: hero-float 11s ease-in-out 1.2s infinite;
+  }
+
+  .animate-data-stream-1 {
+    animation: dataStream 6s linear infinite;
+  }
+
+  .animate-data-stream-2 {
+    animation: dataStream 8s linear 2s infinite;
+  }
+
+  .animate-data-stream-3 {
+    animation: dataStream 5.5s linear 1s infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+
+  .animate-pulse-medium {
+    animation: pulseGlow 3s ease-in-out 1s infinite;
+  }
+
+  .animate-pulse-fast {
+    animation: pulseGlow 2.5s ease-in-out 0.5s infinite;
+  }
+
+  .animate-halo-ring {
+    animation: pulseHalo 3.5s ease-out infinite;
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes dataStream {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -240;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes pulseHalo {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  60% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
   }
 }
 
@@ -227,4 +372,12 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Navbar dropdown jump targets: stop below the fixed navbar */
+#newsletter,
+#about,
+#events,
+#contact {
+  scroll-margin-top: 4.5rem;
 }
