@@ -128,7 +128,7 @@ export function AboutPageContent() {
             {/* Two-tone editorial heading */}
             <motion.h1
               variants={fadeUpVariant}
-              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 letterSpacing: "-0.03em",
@@ -136,7 +136,7 @@ export function AboutPageContent() {
             >
               <span>Our </span>
               <span
-                className="font-accent text-[#6d28d9]"
+                className="font-accent text-accent-ink"
                 style={{ fontFamily: "var(--font-accent), Georgia, serif" }}
               >
                 Mission
@@ -149,24 +149,24 @@ export function AboutPageContent() {
               className="mt-6 sm:mt-7 space-y-4 text-left"
             >
               <p
-                className="text-[15px] sm:text-base lg:text-[16.5px] leading-[1.8] text-[#6b6385] font-light"
+                className="text-[15px] sm:text-base lg:text-[16.5px] leading-[1.8] text-ink-soft font-light"
                 style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
               >
-                <span className="font-semibold text-[#1e1033]">
+                <span className="font-semibold text-ink">
                   The Society of Women Engineers (SWE), MIT-WPU,
                 </span>{" "}
                 is a student-led chapter dedicated to empowering women to achieve their full potential in careers as engineers and leaders in STEM.
               </p>
 
               <p
-                className="text-[14.5px] sm:text-[15.5px] lg:text-[16px] leading-[1.8] text-[#6b6385] font-light"
+                className="text-[14.5px] sm:text-[15.5px] lg:text-[16px] leading-[1.8] text-ink-soft font-light"
                 style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
               >
                 We encourage continuous learning, collaboration, and innovation through hands-on technical initiatives, peer engagement, and industry exposure.
               </p>
 
               <p
-                className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.8] text-[#6b6385] font-light"
+                className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.8] text-ink-soft font-light"
                 style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
               >
                 Open to students of all genders, our community creates a welcoming environment to build confidence, foster leadership skills, and cultivate a more inclusive engineering culture across MIT-WPU.
@@ -186,7 +186,7 @@ export function AboutPageContent() {
               {/* Subtle offset background backdrop in muted lavender */}
               <motion.div
                 variants={backdropShapeVariant}
-                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] via-[#F4F1FA] to-[#FAF8FD] border border-[#E6E0F1]/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
+                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] dark:from-surface-3 via-[#F4F1FA] dark:via-surface-2 to-[#FAF8FD] dark:to-surface-2 border border-[#E6E0F1]/70 dark:border-line/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
                 aria-hidden="true"
               />
 
@@ -201,9 +201,9 @@ export function AboutPageContent() {
                         transition: { duration: 0.5, ease: "easeOut" },
                       }
                 }
-                className="group relative w-full overflow-hidden rounded-[22px] sm:rounded-[28px] border border-[#e9e3fb] shadow-[0_20px_50px_-20px_rgba(109,40,217,0.18)] transition-shadow duration-500 hover:shadow-[0_28px_65px_-18px_rgba(109,40,217,0.24)] p-2 sm:p-2.5"
+                className="group relative w-full overflow-hidden rounded-[22px] sm:rounded-[28px] border border-line shadow-[0_20px_50px_-20px_rgba(109,40,217,0.18)] transition-shadow duration-500 hover:shadow-[0_28px_65px_-18px_rgba(109,40,217,0.24)] p-2 sm:p-2.5"
                 style={{
-                  background: "rgba(255, 255, 255, 0.6)",
+                  background: "var(--glass-soft)",
                   backdropFilter: "blur(10px)",
                   WebkitBackdropFilter: "blur(10px)",
                 }}
@@ -221,7 +221,7 @@ export function AboutPageContent() {
                     aria-hidden="true"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[28px] ring-1 ring-inset ring-black/5"
+                    className="pointer-events-none absolute inset-0 rounded-[22px] sm:rounded-[28px] ring-1 ring-inset ring-black/5 dark:ring-white/6"
                     aria-hidden="true"
                   />
                 </div>
@@ -248,7 +248,7 @@ export function AboutPageContent() {
           className="text-center max-w-2xl mx-auto mb-10 sm:mb-14"
         >
           <h2
-            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#1e1033] leading-tight"
+            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",
@@ -256,13 +256,13 @@ export function AboutPageContent() {
           >
             <span>SWE Member </span>
             <span
-              className="font-accent text-[#6d28d9]"
+              className="font-accent text-accent-ink"
               style={{ fontFamily: "var(--font-accent), Georgia, serif" }}
             >
               Benefits
             </span>
           </h2>
-          <p className="mt-4 text-base sm:text-[1.05rem] font-light leading-[1.7] text-[#6b6385] text-balance">
+          <p className="mt-4 text-base sm:text-[1.05rem] font-light leading-[1.7] text-ink-soft text-balance">
             A community that opens doors, builds confidence, and turns ambition into opportunity.
           </p>
         </motion.div>
@@ -283,9 +283,9 @@ export function AboutPageContent() {
                   ? {}
                   : { y: -6, transition: { duration: 0.25 } }
               }
-              className="group relative flex w-full max-w-[380px] justify-self-center flex-col items-center rounded-2xl border border-[#6d28d9]/40 ring-1 ring-[#6d28d9]/15 bg-white px-7 pb-9 pt-16 text-center shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)]"
+              className="group relative flex w-full max-w-[380px] justify-self-center flex-col items-center rounded-2xl border border-accent-ink/40 ring-1 ring-accent-ink/15 bg-white dark:bg-surface-2 px-7 pb-9 pt-16 text-center shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)]"
             >
-              <div className="absolute left-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#6d28d9]/40 bg-white text-[#6d28d9] shadow-[0_8px_20px_-10px_rgba(109,40,217,0.35)] transition-colors duration-300 group-hover:border-transparent group-hover:text-white">
+              <div className="absolute left-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-accent-ink/40 bg-white dark:bg-surface-2 text-accent-ink shadow-[0_8px_20px_-10px_rgba(109,40,217,0.35)] transition-colors duration-300 group-hover:border-transparent group-hover:text-white">
                 {/* Purple gradient, faded in on hover */}
                 <span
                   aria-hidden="true"
@@ -293,8 +293,8 @@ export function AboutPageContent() {
                 />
                 <Icon className="relative size-9" />
               </div>
-              <h3 className="text-xl font-semibold text-[#1e1033] mb-3">{title}</h3>
-              <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-[#6b6385] font-light">
+              <h3 className="text-xl font-semibold text-ink mb-3">{title}</h3>
+              <p className="text-[14.5px] sm:text-[15px] leading-[1.75] text-ink-soft font-light">
                 {description}
               </p>
             </motion.li>
@@ -319,7 +319,7 @@ export function AboutPageContent() {
           className="text-center max-w-2xl mx-auto mb-12 sm:mb-16"
         >
           <h2
-            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#1e1033] leading-tight"
+            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",
@@ -327,7 +327,7 @@ export function AboutPageContent() {
           >
             <span>What We </span>
             <span
-              className="font-accent text-[#6d28d9]"
+              className="font-accent text-accent-ink"
               style={{ fontFamily: "var(--font-accent), Georgia, serif" }}
             >
               Do
@@ -350,17 +350,17 @@ export function AboutPageContent() {
                 ? {}
                 : { y: -4, transition: { duration: 0.2 } }
             }
-            className="flex items-start gap-5 bg-white/95 rounded-2xl border border-[#e9e3fb] p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
+            className="flex items-start gap-5 bg-white/95 dark:bg-surface-2/95 rounded-2xl border border-line p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
           >
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9]">
+            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] dark:bg-surface-2 border border-line/80 flex items-center justify-center text-accent-ink">
               <Laptop className="size-5 stroke-[1.8]" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-[#1e1033] mb-1.5">
+              <h3 className="text-lg font-semibold text-ink mb-1.5">
                 Workshops & Sessions
               </h3>
               {/* [DRAFT]: Adjust if technical workshop scope should be tailored */}
-              <p className="text-[14.5px] leading-[1.65] text-[#6b6385] font-light">
+              <p className="text-[14.5px] leading-[1.65] text-ink-soft font-light">
                 Interactive technical training, developer tool walkthroughs, and practical sessions led by experienced peers and specialists.
               </p>
             </div>
@@ -374,17 +374,17 @@ export function AboutPageContent() {
                 ? {}
                 : { y: -4, transition: { duration: 0.2 } }
             }
-            className="flex items-start gap-5 bg-white/95 rounded-2xl border border-[#e9e3fb] p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
+            className="flex items-start gap-5 bg-white/95 dark:bg-surface-2/95 rounded-2xl border border-line p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
           >
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9]">
+            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] dark:bg-surface-2 border border-line/80 flex items-center justify-center text-accent-ink">
               <Trophy className="size-5 stroke-[1.8]" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-[#1e1033] mb-1.5">
+              <h3 className="text-lg font-semibold text-ink mb-1.5">
                 Events & Competitions
               </h3>
               {/* [DRAFT]: Adjust if hackathon/competition wording should be refined */}
-              <p className="text-[14.5px] leading-[1.65] text-[#6b6385] font-light">
+              <p className="text-[14.5px] leading-[1.65] text-ink-soft font-light">
                 Campus hackathons, technical problem-solving challenges, and project showcases that bring engineering concepts to life.
               </p>
             </div>
@@ -398,17 +398,17 @@ export function AboutPageContent() {
                 ? {}
                 : { y: -4, transition: { duration: 0.2 } }
             }
-            className="flex items-start gap-5 bg-white/95 rounded-2xl border border-[#e9e3fb] p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
+            className="flex items-start gap-5 bg-white/95 dark:bg-surface-2/95 rounded-2xl border border-line p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
           >
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9]">
+            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] dark:bg-surface-2 border border-line/80 flex items-center justify-center text-accent-ink">
               <UserCheck className="size-5 stroke-[1.8]" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-[#1e1033] mb-1.5">
+              <h3 className="text-lg font-semibold text-ink mb-1.5">
                 Mentorship & Networking
               </h3>
               {/* [DRAFT]: Adjust if mentor circle description should be customized */}
-              <p className="text-[14.5px] leading-[1.65] text-[#6b6385] font-light">
+              <p className="text-[14.5px] leading-[1.65] text-ink-soft font-light">
                 Peer-to-peer mentoring circles, guest speaker interactions, and networking forums to help students navigate engineering pathways.
               </p>
             </div>
@@ -422,17 +422,17 @@ export function AboutPageContent() {
                 ? {}
                 : { y: -4, transition: { duration: 0.2 } }
             }
-            className="flex items-start gap-5 bg-white/95 rounded-2xl border border-[#e9e3fb] p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
+            className="flex items-start gap-5 bg-white/95 dark:bg-surface-2/95 rounded-2xl border border-line p-6 sm:p-7 shadow-[0_8px_25px_-12px_rgba(109,40,217,0.06)] hover:shadow-[0_16px_36px_-10px_rgba(109,40,217,0.14)] transition-all duration-300"
           >
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] border border-[#e9e3fb]/80 flex items-center justify-center text-[#6d28d9]">
+            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#f6f2ff] dark:bg-surface-2 border border-line/80 flex items-center justify-center text-accent-ink">
               <Globe className="size-5 stroke-[1.8]" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-[#1e1033] mb-1.5">
+              <h3 className="text-lg font-semibold text-ink mb-1.5">
                 Community Outreach
               </h3>
               {/* [DRAFT]: Adjust if outreach scope should be tailored */}
-              <p className="text-[14.5px] leading-[1.65] text-[#6b6385] font-light">
+              <p className="text-[14.5px] leading-[1.65] text-ink-soft font-light">
                 Engaging campus and school initiatives that encourage young minds and aspiring students to discover the excitement of STEM.
               </p>
             </div>

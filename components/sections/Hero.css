@@ -10,7 +10,8 @@
   --scroll-p: 0;
   --hd-editorial: var(--font-editorial), "Cormorant Garamond", Georgia, serif;
   --hd-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
-  --hd-mono: var(--font-annot), ui-monospace, "SFMono-Regular", monospace;
+  --hd-sans: var(--font-body), system-ui, sans-serif;
+  --hd-brand-yellow: #dcc554;
 
   position: relative;
   isolation: isolate;
@@ -42,17 +43,17 @@
     #1c2348 24%,
     #2a2a54 32%,
     #3c315e 40%,
-    #543d6b 48%,
-    #6e4d76 55%,
-    #8c5f80 62%,
-    #ac7489 68%,
-    #ca8d94 74%,
-    #e0a6a1 79%,
-    #eebeb3 84%,
-    #f6d4c9 88.5%,
-    #fbe6de 92.5%,
-    #fdf4f0 96%,
-    #ffffff 100%
+    #533b6f 46%,
+    #744b80 51.5%,
+    #9c5f8c 56.5%,
+    #c77996 61%,
+    #e599a2 65.5%,
+    #f4b8b2 70%,
+    #f9d0c6 75%,
+    #fce2da 80%,
+    #fef0ec 86%,
+    #fffaf8 92%,
+    #ffffff 97%
   );
 }
 
@@ -71,7 +72,6 @@
     radial-gradient(64% 24% at 52% 68%, rgba(244, 180, 168, 0.24), transparent 72%),
     radial-gradient(44% 18% at 72% 72%, rgba(250, 206, 186, 0.2), transparent 70%);
   opacity: calc(1 - var(--scroll-p) * 0.45);
-  will-change: opacity;
 }
 
 /* Scroll-driven sunrise brightening wash as visitor travels toward daylight */
@@ -80,16 +80,16 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  /* Warm rose → white only: no grey-violet tint, so the mid-scroll band never turns muddy */
   background: linear-gradient(
     180deg,
-    rgba(136, 98, 146, 0.16) 0%,
-    rgba(218, 152, 158, 0.28) 38%,
-    rgba(247, 208, 196, 0.48) 68%,
-    rgba(255, 255, 255, 0.85) 92%,
-    #ffffff 100%
+    rgba(250, 200, 200, 0.1) 0%,
+    rgba(252, 208, 198, 0.3) 32%,
+    rgba(255, 228, 220, 0.62) 56%,
+    rgba(255, 246, 242, 0.92) 76%,
+    #ffffff 90%
   );
   opacity: calc(var(--scroll-p) * 0.72);
-  will-change: opacity;
 }
 
 /* Ultra-fine atmospheric film grain prevents 8-bit gradient banding */
@@ -98,10 +98,10 @@
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
+  /* Static pre-rendered speckle (no SVG turbulence, no full-screen blend mode) */
+  background: url("/images/hero/grain.png") repeat;
+  background-size: 128px 128px;
+  opacity: 0.7;
 }
 
 /* ── Starfield & Constellations Canvas ── */
@@ -135,7 +135,6 @@
   opacity: calc(0.92 * max(0, 1 - var(--scroll-p) * 1.45));
   transform: translate3d(0, calc(var(--scroll-p) * -36px), 0);
   filter: drop-shadow(0 0 12px rgba(255, 244, 224, 0.35));
-  will-change: transform, opacity;
 }
 
 /* Independently animated atmospheric sky waves — seamless C1 loops with gentle depth */
@@ -147,9 +146,8 @@
   width: 100%;
   height: 48%;
   overflow: hidden;
-  opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.15));
+  opacity: calc(0.85 * max(0, 1 - var(--scroll-p) * 1.15));
   transform: translate3d(0, calc(var(--scroll-p) * -18px), 0);
-  will-change: transform, opacity;
   /* Soft horizontal edge feathering so waves blend seamlessly at viewport borders */
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
@@ -158,7 +156,6 @@
 .hero-dawn__wave-layer {
   position: absolute;
   inset: 0;
-  will-change: transform;
   animation: hd-wave-bob var(--wave-bob-duration, 24s) ease-in-out infinite alternate;
 }
 
@@ -174,25 +171,12 @@
   --wave-bob-amp: 7px;
 }
 
-.hero-dawn__wave-layer--3 {
-  --wave-duration: 54s;
-  --wave-bob-duration: 19s;
-  --wave-bob-amp: 4px;
-}
-
-.hero-dawn__wave-layer--4 {
-  --wave-duration: 74s;
-  --wave-bob-duration: 25s;
-  --wave-bob-amp: 6px;
-}
-
 .hero-dawn__wave-track {
   position: absolute;
   top: 0;
   left: 0;
   width: 200%;
   height: 100%;
-  will-change: transform;
 }
 
 .hero-dawn__wave-track svg {
@@ -236,6 +220,61 @@
   }
 }
 
+/* ── Brand-yellow dawn sun ──
+   At night only its upper glow peeks over the ridges; on scroll it rises, swells and
+   brightens as the ridges dissolve, becoming the light the white page opens into. */
+.hero-dawn__sun {
+  position: absolute;
+  left: 58%;
+  bottom: 15svh;
+  width: clamp(380px, 54vw, 860px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: min(1, calc(0.26 + var(--scroll-p) * 1.25));
+  transform: translate3d(-50%, calc(50% + (1 - var(--scroll-p)) * 10svh), 0)
+    scale(calc(0.78 + var(--scroll-p) * 0.42));
+  will-change: transform, opacity;
+}
+
+.hero-dawn__sun-glow,
+.hero-dawn__sun-disc {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hero-dawn__sun-glow {
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 212, 0.92) 0%,
+    rgba(240, 222, 132, 0.62) 8%,
+    rgba(220, 197, 84, 0.34) 20%,
+    rgba(220, 197, 84, 0.14) 40%,
+    rgba(220, 197, 84, 0.04) 62%,
+    rgba(220, 197, 84, 0) 100%
+  );
+}
+
+.hero-dawn__sun-disc {
+  inset: 42%;
+  background: radial-gradient(
+    closest-side,
+    #fffbea 0%,
+    #fdf0b8 28%,
+    rgba(240, 220, 130, 0.5) 62%,
+    rgba(220, 197, 84, 0) 100%
+  );
+}
+
+/* Landscape group: ridges + stargazer fade together as one flattened layer */
+.hero-dawn__land {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: max(0, calc(1 - var(--scroll-p) * 1.3));
+  will-change: opacity;
+}
+
 /* Layered atmospheric mountain ridges with smooth scroll parallax & dawn dissolve */
 .hero-dawn__ridge-layer {
   position: absolute;
@@ -254,14 +293,12 @@
 .hero-dawn__ridge-layer--far {
   bottom: 4svh;
   height: clamp(190px, 32svh, 310px);
-  opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.15));
   transform: translate3d(0, calc(var(--scroll-p) * 16px), 0);
 }
 
 .hero-dawn__ridge-layer--mid {
   bottom: -2svh;
   height: clamp(210px, 35svh, 345px);
-  opacity: calc(0.96 * max(0, 1 - var(--scroll-p) * 1.25));
   transform: translate3d(0, calc(var(--scroll-p) * 28px), 0);
 }
 
@@ -269,7 +306,6 @@
   bottom: -8svh;
   height: clamp(230px, 38svh, 375px);
   z-index: 5;
-  opacity: calc(0.98 * max(0, 1 - var(--scroll-p) * 1.35));
   transform: translate3d(0, calc(var(--scroll-p) * 40px), 0);
 }
 
@@ -278,7 +314,6 @@
   bottom: -10svh;
   height: clamp(235px, 39svh, 385px);
   z-index: 7;
-  opacity: calc(0.99 * max(0, 1 - var(--scroll-p) * 1.42));
   transform: translate3d(0, calc(var(--scroll-p) * 48px), 0);
 }
 
@@ -291,7 +326,6 @@
   aspect-ratio: 260 / 380;
   z-index: 6;
   overflow: visible;
-  opacity: calc(0.98 * max(0, 1 - var(--scroll-p) * 1.38));
   transform: translate3d(0, calc(var(--scroll-p) * 40px), 0);
   will-change: transform, opacity;
 }
@@ -317,7 +351,9 @@
   justify-content: flex-end;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 5.75rem 1.25rem clamp(3.4rem, 7.8svh, 5.5rem);
+  /* Bottom padding lifts the text block clear of the ridges and keeps the buttons well
+     above the fold on 1366×768 laptops; the gap below holds the scroll cue */
+  padding: 5.75rem 1.25rem clamp(4.5rem, 14.5svh, 9rem);
   text-align: center;
 }
 
@@ -335,14 +371,17 @@
 .hero-dawn__content::before {
   content: "";
   position: absolute;
-  inset: -3.5rem -5rem -2.5rem;
+  inset: -4.5rem -8rem -3.5rem;
   z-index: -1;
   pointer-events: none;
+  /* closest-side keeps the ellipse inside its box and fades to 0 at the edge,
+     so there is no hard vertical seam where the box ends */
   background: radial-gradient(
-    ellipse 72% 68% at 50% 54%,
-    rgba(19, 16, 40, 0.44) 0%,
-    rgba(24, 19, 46, 0.24) 48%,
-    rgba(24, 19, 46, 0) 80%
+    closest-side at 50% 52%,
+    rgba(19, 16, 40, 0.46) 0%,
+    rgba(24, 19, 46, 0.3) 45%,
+    rgba(24, 19, 46, 0.1) 75%,
+    rgba(24, 19, 46, 0) 100%
   );
 }
 
@@ -353,9 +392,9 @@
   gap: 14px;
   margin: 0;
   padding-left: 0.34em;
-  font-family: var(--hd-mono);
+  font-family: var(--hd-sans);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: rgba(242, 236, 255, 0.82);
@@ -372,22 +411,53 @@
   background: linear-gradient(90deg, rgba(245, 232, 255, 0.55), transparent);
 }
 
-/* Main Heading — prominent, sculptural pure white editorial serif */
+/* Main Heading — editorial serif capitals with one italic focal word, like every
+   other heading on the site. Entrance: tracking settles from wide with a blur-in, once. */
 .hero-dawn__title {
+  --hd-title-track: 0.09em;
+  --hd-title-track-from: 0.24em;
   margin: clamp(0.85rem, 1.9svh, 1.35rem) 0 0;
   padding-left: 0.08em;
   font-family: var(--hd-editorial);
   font-weight: 500;
   font-size: clamp(2.15rem, 4.7vw, 4.4rem);
   line-height: 1.08;
-  letter-spacing: 0.09em;
+  letter-spacing: var(--hd-title-track);
   text-transform: uppercase;
   color: #ffffff;
   text-shadow: 0 2px 26px rgba(10, 12, 34, 0.42);
+  animation: hd-title-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
 
 .hero-dawn__line {
   display: block;
+  white-space: nowrap;
+}
+
+.hero-dawn__focus {
+  font-family: var(--hd-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+@keyframes hd-title-in {
+  from {
+    opacity: 0;
+    letter-spacing: var(--hd-title-track-from);
+    filter: blur(10px);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: var(--hd-title-track);
+    filter: none;
+  }
 }
 
 /* MIT-WPU · Pune — clear crisp white beneath main heading */
@@ -456,6 +526,10 @@
 }
 
 .hero-dawn__btn {
+  --hd-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -463,37 +537,151 @@
   height: 48px;
   padding: 0 22px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  color: #15122e;
-  font-family: var(--font-body), system-ui, sans-serif;
+  /* Moonlit glass with a faint dusk tint so the label stays legible as the sky brightens */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)),
+    rgba(22, 16, 48, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  font-family: var(--hd-sans);
   font-size: 14.5px;
   font-weight: 500;
   letter-spacing: 0.015em;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 10px 28px -10px rgba(10, 8, 30, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 30px -14px rgba(10, 8, 30, 0.6);
   transition:
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.5s var(--hd-ease-out),
+    border-color 0.5s var(--hd-ease-out),
+    box-shadow 0.5s var(--hd-ease-out),
+    letter-spacing 0.5s var(--hd-ease-out);
 }
 
-.hero-dawn__btn:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 16px 34px -10px rgba(10, 8, 30, 0.56);
+/* Light sheen: a soft diagonal glint that glides across the glass once per hover */
+.hero-dawn__btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.05) 40%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.05) 60%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
 }
 
-.hero-dawn__btn:active {
-  transform: translateY(0) scale(0.985);
+/* Moonrise glow: light gathers from the lower edge of the button on hover */
+.hero-dawn__btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 130% at 50% 125%,
+    rgba(232, 222, 255, 0.34),
+    rgba(232, 222, 255, 0) 62%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--hd-ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .hero-dawn__btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 0.03em;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 0 0 1px rgba(226, 214, 255, 0.12),
+      0 0 28px -6px rgba(214, 196, 255, 0.5),
+      0 18px 36px -14px rgba(10, 8, 30, 0.6);
+  }
+
+  .hero-dawn__btn:hover::before {
+    transform: translateX(110%);
+    transition: transform 0.95s var(--hd-ease-out);
+  }
+
+  .hero-dawn__btn:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Keyboard focus gets the same glow, plus a clear ring */
 .hero-dawn__btn:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-dawn__btn:focus-visible::after {
+  opacity: 1;
+}
+
+/* Press: settles down quickly, like a physical key */
+.hero-dawn__btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.12s;
+}
+
+/* Scroll cue: a hairline with a slow falling light; gone once scrolling starts */
+.hero-dawn__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.1rem, 4.2svh, 2.4rem);
+  width: 1px;
+  height: clamp(30px, 5svh, 46px);
+  overflow: hidden;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.26));
+  opacity: max(0, calc(1 - var(--scroll-p) * 9));
+}
+
+.hero-dawn__cue::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff);
+  transform: translateY(-110%);
+  animation: hd-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) 1.6s infinite;
+}
+
+/* Off-screen: freeze the looping wave drift, wave bob and cue so they cost nothing */
+.hero-dawn[data-offscreen] .hero-dawn__wave-layer,
+.hero-dawn[data-offscreen] .hero-dawn__wave-track,
+.hero-dawn[data-offscreen] .hero-dawn__cue::after {
+  animation-play-state: paused;
+}
+
+.hero-dawn[data-scrolled] .hero-dawn__cue {
+  visibility: hidden;
+}
+
+.hero-dawn[data-scrolled] .hero-dawn__cue::after {
+  animation: none;
+}
+
+@keyframes hd-cue {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(240%);
+  }
 }
 
 /* Seamless Dawn-to-White atmospheric transition corridor into Newsletter */
@@ -502,12 +690,13 @@
   z-index: 8;
   height: clamp(150px, 24svh, 250px);
   pointer-events: none;
+  /* Ramps up early so the base of the solid foreground hill dissolves into the page */
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(253, 241, 236, 0.38) 38%,
-    rgba(255, 250, 248, 0.78) 72%,
-    #ffffff 100%
+    rgba(253, 241, 236, 0.5) 22%,
+    rgba(255, 250, 248, 0.86) 50%,
+    #ffffff 78%
   );
 }
 
@@ -545,7 +734,18 @@
 /* ── Mobile ── */
 @media (max-width: 767px) {
   .hero-dawn__stage {
-    padding: 5.25rem 1.15rem clamp(2.4rem, 5.5svh, 3.6rem);
+    padding: 5.25rem 1.15rem clamp(3.4rem, 8svh, 4.75rem);
+  }
+
+  .hero-dawn__sun {
+    left: 56%;
+    bottom: 26svh;
+    width: clamp(300px, 92vw, 460px);
+  }
+
+  .hero-dawn__cue {
+    bottom: 1rem;
+    height: 28px;
   }
 
   .hero-dawn__moon {
@@ -560,7 +760,6 @@
     left: 4%;
     bottom: 41svh;
     height: clamp(128px, 18.5svh, 162px);
-    opacity: calc(0.95 * max(0, 1 - var(--scroll-p) * 1.38));
   }
 
   .hero-dawn__ridge-layer--fore {
@@ -571,6 +770,28 @@
   .hero-dawn__ridge-layer--front {
     bottom: 19svh;
     height: clamp(215px, 35svh, 295px);
+  }
+
+  /* The phone landscape sits higher, so the front range's faded foot would show as a
+     hard dark-to-pink step. Keep its base solid and continue it downward as a soft fall-off. */
+  #frontDarkRidgeFill stop {
+    stop-opacity: 1;
+  }
+
+  .hero-dawn__ridge-layer--front::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* Opaque on both sides of the join, so the 2px overlap can't show as a seam */
+    top: calc(100% - 2px);
+    height: 24svh;
+    background: linear-gradient(
+      180deg,
+      #0c0c23 0%,
+      rgba(12, 12, 35, 0.6) 45%,
+      rgba(12, 12, 35, 0) 100%
+    );
   }
 
   .hero-dawn__ridge-layer--mid {
@@ -593,9 +814,14 @@
     width: 22px;
   }
 
+  .hero-dawn__line {
+    white-space: normal;
+  }
+
   .hero-dawn__title {
+    --hd-title-track: 0.065em;
+    --hd-title-track-from: 0.11em;
     font-size: clamp(1.75rem, 8.2vw, 2.65rem);
-    letter-spacing: 0.065em;
     line-height: 1.12;
   }
 
@@ -630,6 +856,126 @@
   }
 }
 
+/* ── Dark mode ──
+   No sunrise: the dusk horizon stays, then the night sky settles straight into the
+   page's own midnight background, so the hero and the site read as one sky. */
+.dark .hero-dawn {
+  background: var(--bg);
+}
+
+.dark .hero-dawn__sky {
+  background: linear-gradient(
+    180deg,
+    #060d21 0%,
+    #0a142e 8%,
+    #111c3d 16%,
+    #1c2348 24%,
+    #2a2a54 32%,
+    #3c315e 40%,
+    #533b6f 46%,
+    #6a4679 51.5%,
+    #7f5284 56.5%,
+    #6a4679 64%,
+    #3a2d5a 72%,
+    #1a1a3a 80%,
+    #0e1328 88%,
+    var(--bg) 96%
+  );
+}
+
+.dark .hero-dawn__sunrise-veil,
+.dark .hero-dawn__sun {
+  display: none;
+}
+
+.dark .hero-dawn__transition {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 55%, transparent) 45%,
+    var(--bg) 100%
+  );
+}
+
+/* ── Short screens (landscape phones) ── */
+@media (max-height: 560px) {
+  .hero-dawn__cue {
+    display: none;
+  }
+}
+
+/* Landscape phones (~400px tall): the px minimums on the ridges and figure would fill
+   half the screen, and the stacked text would push the buttons below the fold.
+   Scale the landscape purely by height and tighten the type so everything fits. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-dawn__stage {
+    padding: 4.9rem 1.25rem 1.1rem;
+  }
+
+  .hero-dawn__content {
+    padding: 0.75rem 1rem 0.25rem;
+  }
+
+  .hero-dawn__eyebrow {
+    font-size: 10px;
+  }
+
+  .hero-dawn__title {
+    margin-top: 0.55rem;
+    font-size: clamp(1.6rem, 8.4svh, 2.2rem);
+  }
+
+  .hero-dawn__place {
+    margin-top: 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  .hero-dawn__tagline {
+    margin-top: 0.5rem;
+    font-size: 0.98rem;
+  }
+
+  .hero-dawn__cta {
+    margin-top: 0.85rem;
+    gap: 12px;
+  }
+
+  .hero-dawn__btn {
+    width: 188px;
+    height: 40px;
+    font-size: 13.5px;
+  }
+
+  .hero-dawn__ridge-layer--far {
+    bottom: 2svh;
+    height: 30svh;
+  }
+
+  .hero-dawn__ridge-layer--mid {
+    bottom: -3svh;
+    height: 32svh;
+  }
+
+  .hero-dawn__ridge-layer--fore {
+    bottom: -8svh;
+    height: 36svh;
+  }
+
+  .hero-dawn__ridge-layer--front {
+    bottom: -10svh;
+    height: 37svh;
+  }
+
+  .hero-dawn__figure {
+    bottom: 10svh;
+    height: 36svh;
+  }
+
+  .hero-dawn__sun {
+    width: clamp(300px, 46vw, 520px);
+  }
+}
+
 /* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
   .hero-dawn *,
@@ -642,6 +988,10 @@
   .hero-dawn__in {
     opacity: 1;
     transform: none;
+  }
+
+  .hero-dawn__btn::before {
+    display: none;
   }
 
   .hero-dawn__moon,

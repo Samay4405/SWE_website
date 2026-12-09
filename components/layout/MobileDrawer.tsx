@@ -59,7 +59,7 @@ export function MobileDrawer({
                 alt="Society of Women Engineers Logo"
                 width={80}
                 height={34}
-                className="h-6 w-auto inline-block opacity-85"
+                className="h-6 w-auto inline-block opacity-85 dark:brightness-0 dark:invert dark:opacity-90"
               />
               <span className="text-muted-foreground font-normal text-xs uppercase tracking-wider border-l pl-2">
                 MIT-WPU
@@ -83,11 +83,11 @@ export function MobileDrawer({
             >
               {link.label}
               {isActive(link.href) && (
-                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#6d28d9]" />
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-accent-ink" />
               )}
             </Link>
             {link.sections && (
-              <div className="ml-3 flex flex-col border-l border-[#e9e3fb] pl-3">
+              <div className="ml-3 flex flex-col border-l border-line pl-3">
                 {link.sections.map((section) => (
                   <Link
                     key={section.id}

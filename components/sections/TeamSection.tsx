@@ -27,7 +27,7 @@ export function TeamSection() {
   return (
     <section
       id="team"
-      className="relative w-full bg-transparent text-[#1e1033] overflow-x-clip pt-8 sm:pt-12 md:pt-16 pb-12 sm:pb-16 md:pb-20"
+      className="relative w-full bg-transparent text-ink overflow-x-clip pt-8 sm:pt-12 md:pt-16 pb-12 sm:pb-16 md:pb-20"
       aria-label="SWE MIT-WPU Team Showcase"
     >
       <div className="mx-auto w-full max-w-[1340px] px-4 sm:px-6 lg:px-8">
@@ -36,16 +36,16 @@ export function TeamSection() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="mb-8 sm:mb-12 text-center font-semibold tracking-tight text-[#1e1033]"
+          className="mb-8 sm:mb-12 text-center font-semibold tracking-tight text-ink"
           style={{
             fontFamily: "var(--font-display), system-ui, sans-serif",
             letterSpacing: "-0.03em",
           }}
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[#1e1033]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink">
             The <span className="font-accent">Minds</span> Behind SWE.
           </h1>
-          <p className="mt-3 text-base font-light leading-relaxed tracking-normal text-[#6b6385] sm:text-lg">
+          <p className="mt-3 text-base font-light leading-relaxed tracking-normal text-ink-soft sm:text-lg">
             A team driven by passion, united by purpose and inspired to make a
             difference.
           </p>
@@ -66,7 +66,7 @@ export function TeamSection() {
             >
               {/* Core Team Heading */}
               <h2
-                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",
@@ -77,7 +77,7 @@ export function TeamSection() {
 
               {/* Directly Underneath: Introductory Description */}
               <p
-                className="mt-6 sm:mt-7 text-sm sm:text-base leading-relaxed text-[#6b6385] font-light"
+                className="mt-6 sm:mt-7 text-sm sm:text-base leading-relaxed text-ink-soft font-light"
                 style={{
                   fontFamily: "var(--font-sans), system-ui, sans-serif",
                 }}
@@ -120,7 +120,7 @@ export function TeamSection() {
             >
               {/* The Heads Heading */}
               <h2
-                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-[#1e1033] leading-[1.08]"
+                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",
@@ -131,7 +131,7 @@ export function TeamSection() {
 
               {/* Directly Underneath: Introductory Description */}
               <p
-                className="mt-6 sm:mt-7 text-sm sm:text-base leading-relaxed text-[#6b6385] font-light"
+                className="mt-6 sm:mt-7 text-sm sm:text-base leading-relaxed text-ink-soft font-light"
                 style={{
                   fontFamily: "var(--font-sans), system-ui, sans-serif",
                 }}

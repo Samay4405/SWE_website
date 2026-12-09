@@ -95,14 +95,14 @@ function ShinyEventCard({
 
       {/* ── 2. Subtle Base Border for Clean Definition ── */}
       <div
-        className="absolute inset-0 rounded-2xl border border-[#e9e3fb] pointer-events-none"
+        className="absolute inset-0 rounded-2xl border border-line pointer-events-none"
         aria-hidden="true"
       />
 
       {/* ── 3. Crisp Inner Card Area ── */}
-      <div className="relative z-10 flex flex-col h-full rounded-[14.5px] bg-white overflow-hidden shadow-xs group-hover:shadow-md transition-shadow duration-300">
+      <div className="relative z-10 flex flex-col h-full rounded-[14.5px] bg-white dark:bg-surface-2 overflow-hidden shadow-xs group-hover:shadow-md transition-shadow duration-300">
         {/* Upper Portion: Prominent Event Photograph */}
-        <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#f4effc] shrink-0">
+        <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#f4effc] dark:bg-surface-2 shrink-0">
           <Image
             src={event.coverImage}
             alt={event.title}
@@ -117,9 +117,9 @@ function ShinyEventCard({
         <div className="flex flex-col flex-1 p-5 sm:p-6 text-left">
           {/* Date Badge */}
           <div className="flex items-center gap-1.5 mb-2.5">
-            <Calendar className="size-3.5 text-[#6d28d9] shrink-0" />
+            <Calendar className="size-3.5 text-accent-ink shrink-0" />
             <span
-              className="text-xs font-semibold tracking-wider text-[#6d28d9] uppercase"
+              className="text-xs font-semibold tracking-wider text-accent-ink uppercase"
               style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
             >
               {event.dateDisplay}
@@ -128,7 +128,7 @@ function ShinyEventCard({
 
           {/* Event Title */}
           <h3
-            className="text-xl sm:text-[22px] font-semibold text-[#1e1033] tracking-tight leading-snug group-hover:text-[#6d28d9] transition-colors duration-200"
+            className="text-xl sm:text-[22px] font-semibold text-ink tracking-tight leading-snug group-hover:text-accent-ink transition-colors duration-200"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
             }}
@@ -138,7 +138,7 @@ function ShinyEventCard({
 
           {/* Detailed Informative Description */}
           <p
-            className="mt-3 text-sm sm:text-[0.9375rem] text-[#6b6385] font-light leading-relaxed flex-1"
+            className="mt-3 text-sm sm:text-[0.9375rem] text-ink-soft font-light leading-relaxed flex-1"
             style={{
               fontFamily: "var(--font-sans), system-ui, sans-serif",
             }}
@@ -222,25 +222,20 @@ export function EventsShowcase() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="max-w-3xl mx-auto text-center mb-12 sm:mb-16"
+          className="max-w-3xl mx-auto text-center mb-8 sm:mb-12"
         >
-          <div className="inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.28em] font-medium text-[#6d28d9] mb-3">
-            <span className="w-7 h-[1px] bg-gradient-to-r from-transparent to-[#a78bfa]" />
-            <span>Programs &amp; Gatherings</span>
-            <span className="w-7 h-[1px] bg-gradient-to-l from-transparent to-[#a78bfa]" />
-          </div>
           <h1
-            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[#1e1033] leading-tight"
+            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.03em",
             }}
           >
             Stories We&apos;ve{" "}
-            <span className="font-accent text-[#6d28d9]">Created</span>.
+            <span className="font-accent text-accent-ink">Created</span>.
           </h1>
           <p
-            className="mt-3 text-sm sm:text-base md:text-lg text-[#6b6385] font-light max-w-2xl mx-auto leading-relaxed"
+            className="mt-3 text-sm sm:text-base md:text-lg text-ink-soft font-light max-w-2xl mx-auto leading-relaxed"
             style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
           >
             A collection of events, experiences and moments that make our journey memorable.

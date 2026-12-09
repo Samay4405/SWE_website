@@ -121,17 +121,17 @@ function TimelineEventCard({
           className={cn(
             "group relative flex flex-col overflow-hidden rounded-2xl border transition-all duration-300",
             active
-              ? "border-[#6d28d9]/40 shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)] ring-1 ring-[#6d28d9]/15"
-              : "border-[#e9e3fb] shadow-[0_10px_28px_-16px_rgba(109,40,217,0.12)] hover:border-[#6d28d9]/30",
+              ? "border-accent-ink/40 shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)] ring-1 ring-accent-ink/15"
+              : "border-line shadow-[0_10px_28px_-16px_rgba(109,40,217,0.12)] hover:border-accent-ink/30",
           )}
           style={{
-            background: "rgba(255, 255, 255, 0.85)",
+            background: "var(--glass-strong)",
             backdropFilter: "blur(10px)",
             WebkitBackdropFilter: "blur(10px)",
           }}
         >
           {/* TOP: Image Header (Notion-style cover banner) */}
-          <div className="relative w-full h-[185px] sm:h-[198px] overflow-hidden bg-[#F2EFF7] flex-shrink-0">
+          <div className="relative w-full h-[185px] sm:h-[198px] overflow-hidden bg-[#F2EFF7] dark:bg-surface-2 flex-shrink-0">
             <Image
               src={event.coverImage}
               alt={event.title}
@@ -153,7 +153,7 @@ function TimelineEventCard({
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span
                   id={`${id}-date`}
-                  className="text-[11px] font-mono uppercase tracking-wider text-[#6b6385] font-normal"
+                  className="text-[11px] font-mono uppercase tracking-wider text-ink-soft font-normal"
                 >
                   {event.dateDisplay}
                 </span>
@@ -161,14 +161,14 @@ function TimelineEventCard({
 
               <h3
                 id={`${id}-title`}
-                className="font-semibold text-[16px] sm:text-[17px] text-[#1e1033] tracking-tight line-clamp-1"
+                className="font-semibold text-[16px] sm:text-[17px] text-ink tracking-tight line-clamp-1"
                 style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}
               >
                 {event.title}
               </h3>
 
               <p
-                className={`mt-2 text-xs sm:text-[13px] leading-relaxed text-[#6b6385] ${
+                className={`mt-2 text-xs sm:text-[13px] leading-relaxed text-ink-soft ${
                   [
                     "orientation-2025",
                     "icebreaker-batch-ceremony-2025",
@@ -188,7 +188,7 @@ function TimelineEventCard({
           {/* Side veil for non-active neighbours (softly dims without disappearing) */}
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#FCFBFE]"
+            className="pointer-events-none absolute inset-0 bg-[#FCFBFE] dark:bg-surface-2"
             style={{ opacity: veilOpacity }}
           />
         </div>
@@ -202,7 +202,7 @@ function TimelineEventCard({
           aria-labelledby={`${id}-title ${id}-date`}
           onClick={() => onSelect(index)}
           onKeyDown={(e) => onKeyDown(e, index)}
-          className="absolute inset-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#6d28d9] focus-visible:ring-offset-2"
+          className="absolute inset-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2"
         />
       </div>
     </motion.li>
@@ -243,7 +243,7 @@ function GapTicks({
           key={i}
           className={cn(
             "block w-0.5 rounded-full transition-colors",
-            i === middle ? "bg-[#6d28d9]/40" : "bg-[#6d28d9]/18",
+            i === middle ? "bg-brand/40" : "bg-brand/18",
           )}
           style={{
             height: (cardWidth / CARD_SCALE) * (i === middle ? TICK_TALL : TICK_SHORT),
@@ -563,7 +563,7 @@ export function EventsCarousel() {
           {/* Heading */}
           <motion.h2
             variants={headerVariant}
-            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[#1e1033] leading-tight"
+            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "Inter, var(--font-sans), system-ui, sans-serif",
               letterSpacing: "-0.035em",
@@ -575,7 +575,7 @@ export function EventsCarousel() {
                 fontFamily: '"Instrument Serif", Georgia, serif',
                 fontStyle: "italic",
                 fontWeight: 400,
-                color: "#6d28d9",
+                color: "var(--purple)",
                 letterSpacing: "-0.01em",
               }}
             >
@@ -587,11 +587,11 @@ export function EventsCarousel() {
           {/* Subtitle */}
           <motion.p
             variants={subtitleVariant}
-            className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg text-[#6b6385] max-w-2xl font-light leading-relaxed"
+            className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg text-ink-soft max-w-2xl font-light leading-relaxed"
             style={{
               fontFamily: "Inter, var(--font-sans), system-ui, sans-serif",
               fontWeight: 300,
-              color: "#6b6385",
+              color: "var(--muted-text)",
             }}
           >
             A collection of events, experiences and moments that make our journey memorable.
@@ -608,11 +608,11 @@ export function EventsCarousel() {
         >
           {/* Editorial Edge Vignettes (Soft left and right stage fade) */}
           <div
-            className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-r from-[#FCFBFE] to-transparent z-20"
+            className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-r from-[#FCFBFE] dark:from-page to-transparent z-20"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-l from-[#FCFBFE] to-transparent z-20"
+            className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-l from-[#FCFBFE] dark:from-page to-transparent z-20"
             aria-hidden="true"
           />
 
@@ -672,7 +672,7 @@ export function EventsCarousel() {
               onClick={() => select(Math.max(0, activeIndex - 1))}
               disabled={activeIndex === 0}
               aria-label="Previous event"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e9e3fb] bg-white text-[#6d28d9] shadow-xs transition-all duration-200 hover:border-[#6d28d9] hover:bg-[#f3edff] hover:text-[#1e1033] disabled:pointer-events-none disabled:opacity-35 active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -681,7 +681,7 @@ export function EventsCarousel() {
               onClick={() => select(Math.min(last, activeIndex + 1))}
               disabled={activeIndex === last}
               aria-label="Next event"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e9e3fb] bg-white text-[#6d28d9] shadow-xs transition-all duration-200 hover:border-[#6d28d9] hover:bg-[#f3edff] hover:text-[#1e1033] disabled:pointer-events-none disabled:opacity-35 active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

@@ -57,12 +57,23 @@
   --font-mono: var(--font-body), system-ui, sans-serif;
   --font-heading: var(--font-body), system-ui, sans-serif;
 
-  /* Custom brand colors — accessible via Tailwind classes */
-  --color-brand: #6d28d9;
-  --color-brand-hover: #5b21b6;
-  --color-brand-light: #a78bfa;
-  --color-brand-muted: #6d28d91a;
+  /* Custom brand colors — accessible via Tailwind classes (theme-aware) */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-light: var(--soft-lilac);
+  --color-brand-muted: color-mix(in srgb, var(--brand) 10%, transparent);
   --color-brand-foreground: #FFFFFF;
+
+  /* Semantic theme tokens: text-ink, bg-page, bg-surface-2, border-line, text-accent-ink … */
+  --color-page: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--muted-text);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-accent-ink: var(--purple);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
 
@@ -76,9 +87,34 @@
   --purple: #6d28d9;
   --soft-lilac: #a78bfa;
   --muted-text: #6b6385;
+  --ink-faint: #9a93b3;
   --line: #e9e3fb;
+  --line-strong: #d9cff7;
+
+  /* Page + surfaces */
+  --bg: #ffffff;
+  --surface-2: #f7f4ff;
+  --surface-3: #f1ebff;
+  /* Brand fill for buttons/indicators (accent *text* uses --purple) */
+  --brand: #6d28d9;
+  --brand-hover: #5b21b6;
+  /* Frosted glass used by the navbar, dropdowns and cards */
+  --glass-soft: rgba(255, 255, 255, 0.6);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  /* Elevation */
+  --shadow-color: 46 16 101;
+  --shadow-sm: 0 4px 14px -6px rgb(var(--shadow-color) / 0.14);
+  --shadow-md: 0 18px 44px -20px rgb(var(--shadow-color) / 0.28);
+  --shadow-lg: 0 30px 70px -28px rgb(var(--shadow-color) / 0.34);
+  /* Photos: no dimming in light mode */
+  --img-filter: none;
+  /* Cursor glow: soft lavender wash in light mode */
+  --cursor-glow: rgba(167, 139, 250, 0.16);
+  --cursor-glow-core: rgba(196, 181, 253, 0.14);
   --font-display: var(--font-body), system-ui, sans-serif;
-  --background: #FDFDFC;
+  --background: var(--bg);
   --foreground: var(--ink);
   --card: rgba(255, 255, 255, 0.82);
   --card-foreground: var(--ink);
@@ -86,7 +122,7 @@
   --popover-foreground: var(--ink);
 
   /* Brand purple */
-  --primary: var(--purple);
+  --primary: var(--brand);
   --primary-foreground: #FFFFFF;
 
   /* Soft purple tints */
@@ -125,44 +161,79 @@
   --sidebar-ring: var(--purple);
 }
 
+/* ─────────────────────────────────────────────
+   DARK MODE — "Midnight Observatory"
+   The hero's night sky becomes the whole site: deep indigo surfaces,
+   lilac starlight accents. All text pairs pass WCAG AA (body text AAA).
+   ───────────────────────────────────────────── */
 .dark {
-  --ink: #EDEDED;
-  --purple: #A78BFA;
-  --soft-lilac: #C4B5FD;
-  --muted-text: #C1B9D8;
-  --line: #403653;
-  --background: #0F0F0F;
-  --foreground: #EDEDED;
-  --card: #171717;
-  --card-foreground: #EDEDED;
-  --popover: #171717;
-  --popover-foreground: #EDEDED;
-  --primary: var(--purple);
-  --primary-foreground: #FFFFFF;
-  --secondary: #1F1F1F;
-  --secondary-foreground: #EDEDED;
-  --muted: #1F1F1F;
-  --muted-foreground: #9A9A9A;
-  --accent: #1F1F1F;
-  --accent-foreground: #EDEDED;
-  --destructive: #EF4444;
-  --border: #2A2A2A;
-  --input: #2A2A2A;
+  color-scheme: dark;
+
+  --ink: #eeebf8; /* 16.1:1 on --bg */
+  --purple: #a78bfa; /* accent text, 6.9:1 */
+  --soft-lilac: #c4b5fd;
+  --muted-text: #a9a4c6; /* 7.9:1 */
+  --ink-faint: #7d789c;
+  --line: #252d4a;
+  --line-strong: #34406a;
+
+  --bg: #0b1022;
+  --surface-2: #131a33;
+  --surface-3: #1a2243;
+  --brand: #7c3aed; /* 5.7:1 with white text */
+  --brand-hover: #8b5cf6;
+
+  --glass-soft: rgba(19, 26, 51, 0.6);
+  --glass: rgba(13, 18, 38, 0.72);
+  --glass-strong: rgba(19, 26, 51, 0.88);
+  --glass-border: rgba(167, 139, 250, 0.14);
+
+  --shadow-color: 2 4 14;
+  --shadow-sm: 0 4px 14px -6px rgb(var(--shadow-color) / 0.6);
+  --shadow-md: 0 18px 44px -20px rgb(var(--shadow-color) / 0.75), 0 0 0 1px rgb(167 139 250 / 0.06);
+  --shadow-lg: 0 30px 70px -28px rgb(var(--shadow-color) / 0.85), 0 0 0 1px rgb(167 139 250 / 0.08);
+
+  --img-filter: brightness(0.88) saturate(0.96);
+
+  /* Cursor glow: a deeper violet bloom with a lilac core */
+  --cursor-glow: rgba(124, 58, 237, 0.2);
+  --cursor-glow-core: rgba(167, 139, 250, 0.1);
+
+  /* shadcn bindings */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: rgba(19, 26, 51, 0.82);
+  --card-foreground: var(--ink);
+  --popover: rgba(19, 26, 51, 0.94);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--muted-text);
+  --accent: var(--surface-3);
+  --accent-foreground: var(--ink);
+  --highlight: #e3cb5f;
+  --highlight-foreground: #0b1022;
+  --destructive: #f87171;
+  --border: var(--line);
+  --input: var(--line-strong);
   --ring: var(--purple);
   --chart-1: var(--purple);
-  --chart-2: #8B7FFF;
-  --chart-3: #ABA3FF;
-  --chart-4: #CBC7FF;
-  --chart-5: #EBE9FF;
-  --surface: #171717;
-  --sidebar: #171717;
-  --sidebar-foreground: #EDEDED;
-  --sidebar-primary: #6B5CFF;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #1F1F1F;
-  --sidebar-accent-foreground: #EDEDED;
-  --sidebar-border: #2A2A2A;
-  --sidebar-ring: #6B5CFF;
+  --chart-2: #e3cb5f;
+  --chart-3: #c4b5fd;
+  --chart-4: #7d789c;
+  --chart-5: var(--line);
+  --surface: var(--surface-2);
+  --sidebar: var(--surface-2);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--surface-3);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--purple);
 }
 
 /* ─────────────────────────────────────────────
@@ -181,7 +252,9 @@
   }
 
   body {
-    @apply bg-white text-foreground antialiased;
+    @apply text-foreground antialiased;
+    background-color: var(--bg);
+    transition: background-color 0.35s ease, color 0.35s ease;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -256,10 +329,10 @@
 @layer utilities {
   /* Semi-transparent frosted glass cards across all pages matching Contact card spec */
   .bg-card {
-    background-color: rgba(255, 255, 255, 0.82) !important;
+    background-color: var(--card) !important;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border-color: #e9e3fb !important;
+    border-color: var(--line) !important;
   }
 
   /* Section container with consistent padding and max-width */
@@ -371,6 +444,59 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   CURSOR GLOW (components/layout/CursorGlow.tsx)
+   Fixed behind page content; moved by transform only.
+   ───────────────────────────────────────────── */
+.cursor-glow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, var(--cursor-glow-core) 0%, transparent 22%),
+    radial-gradient(circle at center, var(--cursor-glow) 0%, transparent 62%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+
+.cursor-glow[data-active] {
+  opacity: 1;
+}
+
+/* ─────────────────────────────────────────────
+   THEME SWITCH — circular reveal (ThemeToggle.tsx)
+   ───────────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Photos: slightly dimmed in dark mode to cut glare. In the base layer so any
+   explicit filter utility (e.g. an inverted logo) still wins. */
+@layer base {
+  .dark img:not([data-no-dim]) {
+    filter: var(--img-filter);
   }
 }
 

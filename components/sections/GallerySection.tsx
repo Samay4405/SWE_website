@@ -18,15 +18,15 @@ export function GallerySection() {
         <div className="mb-6 sm:mb-8">
           <ScrollReveal className="max-w-2xl text-left">
             <h1
-              className="text-3xl sm:text-4xl md:text-5xl text-left font-semibold tracking-tight text-[#1e1033] lg:whitespace-nowrap"
+              className="text-3xl sm:text-4xl md:text-5xl text-left font-semibold tracking-tight text-ink lg:whitespace-nowrap"
               style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}
             >
               Moments in{" "}
-              <span className="font-accent text-[#6d28d9]">
+              <span className="font-accent text-accent-ink">
                 Motion
               </span>
             </h1>
-            <p className="mt-2 sm:mt-3 text-left text-[1.05rem] text-[#6b6385] font-light leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-left text-[1.05rem] text-ink-soft font-light leading-relaxed">
               A collection of moments, memories and milestones that bring our
               SWE journey to life.
             </p>
