@@ -115,6 +115,16 @@ export function CylindricalTeamCarousel({
   // Account for perspective projection so the stage fits the rendered front card.
   const maxPerspectiveScale = perspective / Math.max(perspective - radius, 250);
   const projectedCardHeight = Math.ceil(cardDim.height * maxPerspectiveScale);
+
+  // Crisp text: instead of letting perspective magnify the front card (which makes the
+  // browser upscale an already-rasterized bitmap → blurry text), lay the cylinder out
+  // at its final on-screen size and push the hub back by the radius. The front card then
+  // sits at z = 0 (scale exactly 1) and the card content is zoomed natively, so text is
+  // rendered at full resolution. The projected image is identical to before.
+  const renderScale = maxPerspectiveScale;
+  const renderWidth = Math.round(cardDim.width * renderScale);
+  const renderHeight = Math.round(cardDim.height * renderScale);
+  const renderRadius = Math.round(radius * renderScale);
   const stageHeight = Math.max(
     projectedCardHeight + 40,
     cardDim.height + 60
@@ -206,24 +216,29 @@ export function CylindricalTeamCarousel({
           height: `${stageHeight}px`,
         }}
       >
-        <div
+        {/* Drag is captured on this flat (untransformed) stage rather than on the 3D hub:
+            the hub is pushed back in Z and its cards are zoomed, and browsers hit-test
+            such 3D content unreliably, which made grabbing the carousel hit-or-miss. */}
+        <motion.div
+          onPanStart={handlePanStart}
+          onPan={handlePan}
+          onPanEnd={handlePanEnd}
           className="relative mx-auto flex h-full w-full items-center justify-center cursor-grab active:cursor-grabbing overflow-visible"
           style={{
             perspective: `${perspective}px`,
             transformStyle: "preserve-3d",
+            touchAction: "pan-y",
           }}
         >
           {/* Rotatable Cylinder Hub */}
           <motion.div
-            onPanStart={handlePanStart}
-            onPan={handlePan}
-            onPanEnd={handlePanEnd}
             style={{
+              z: -renderRadius,
               rotateY: prefersReducedMotion ? 0 : rotation,
               transformStyle: "preserve-3d",
               position: "relative",
-              width: `${cardDim.width}px`,
-              height: `${cardDim.height}px`,
+              width: `${renderWidth}px`,
+              height: `${renderHeight}px`,
             }}
             className="flex items-center justify-center origin-center"
             tabIndex={0}
@@ -242,9 +257,9 @@ export function CylindricalTeamCarousel({
                   key={member.id}
                   style={{
                     position: "absolute",
-                    width: `${cardDim.width}px`,
-                    height: `${cardDim.height}px`,
-                    transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`,
+                    width: `${renderWidth}px`,
+                    height: `${renderHeight}px`,
+                    transform: `rotateY(${cardAngle}deg) translateZ(${renderRadius}px)`,
                     backfaceVisibility: "hidden",
                     WebkitBackfaceVisibility: "hidden",
                     transformStyle: "flat",
@@ -253,8 +268,11 @@ export function CylindricalTeamCarousel({
                 >
                   {/* ── Profile Card: 65% Photo + 35% Information Panel ── */}
                   <div
-                    className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line shadow-[0_14px_36px_-16px_rgba(109,40,217,0.14)] transition-all duration-300 hover:border-accent-ink/40 hover:shadow-[0_20px_48px_-12px_rgba(109,40,217,0.22)]"
+                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-line shadow-[0_14px_36px_-16px_rgba(109,40,217,0.14)] transition-all duration-300 hover:border-accent-ink/40 hover:shadow-[0_20px_48px_-12px_rgba(109,40,217,0.22)]"
                     style={{
+                      width: `${cardDim.width}px`,
+                      height: `${cardDim.height}px`,
+                      zoom: renderScale,
                       background: "var(--glass-strong)",
                       backdropFilter: "blur(10px)",
                       WebkitBackdropFilter: "blur(10px)",
@@ -276,11 +294,7 @@ export function CylindricalTeamCarousel({
                         alt={`Portrait of ${member.name}`}
                         fill
                         draggable={false}
-                        sizes={
-                          usesCompactDimensions
-                            ? "(max-width: 768px) 210px, 250px"
-                            : "(max-width: 768px) 240px, 280px"
-                        }
+                        sizes={`${renderWidth}px`}
                         className="object-cover object-top select-none transition-transform duration-700 ease-out group-hover:scale-105"
                         style={{
                           objectPosition: `${member.photoPosition?.x ?? 50}% ${member.photoPosition?.y ?? 0}%`,
@@ -357,7 +371,7 @@ export function CylindricalTeamCarousel({
               );
             })}
           </motion.div>
-        </div>
+        </motion.div>
       </div>
       </div>
 
