@@ -582,7 +582,6 @@ export function EventsCarousel() {
             >
               Created
             </em>
-            .
           </motion.h2>
 
           {/* Subtitle */}
