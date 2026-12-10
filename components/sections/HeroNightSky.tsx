@@ -438,6 +438,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
 
     let width = 0;
     let height = 0;
+    let drawH = 0;
     let dpr = 1;
     let stars: Star[] = [];
     let sector: SkySector = { px: 0, py: 0, theta0: 0, span: 1, r0: 0, r1: 1 };
@@ -469,9 +470,11 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     };
     let isVisible = true;
 
-    // Phones (and any coarse pointer): redraw the slow rotation at 30fps instead of 60
-    const lowPower = isCoarsePointer || window.innerWidth < 768;
-    const FRAME_BUDGET_MS = lowPower ? 1000 / 30 - 2 : 0;
+    // The sky turns ~3px per second, so redrawing it at 30fps looks identical to 60fps
+    // at half the cost (the few-pixel pointer parallax eases just as smoothly). Frames
+    // run at full rate only while something moves quickly: the opening ignite or a
+    // shooting star.
+    const CALM_FRAME_MS = 1000 / 30 - 2;
 
     // Opening timeline: stars ignite from the horizon upward (lib/heroTimeline.ts)
     const mountClock = performance.now();
@@ -491,14 +494,17 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       const rect = parent.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      // Phones get a lower resolution cap: tiny stars stay crisp at 1.5x and the
-      // canvas has ~44% fewer pixels to clear and fill every frame than at 2x
-      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
+      // Stars are soft dots, so 1.5x resolution is indistinguishable from 2x while the
+      // canvas has ~44% fewer pixels to clear and fill every frame
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Only the sky needs pixels: the section's lower part (hills, page fade) never
+      // shows a star, so the canvas stops just below the star field
+      drawH = Math.min(height, Math.ceil(height * (Y_MAX + 0.03)));
 
       canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      canvas.height = Math.floor(drawH * dpr);
       canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      canvas.style.height = `${drawH}px`;
 
       const targetCount = width < 640 ? 640 : width < 1024 ? 1150 : 1700;
       sector = skySector(width, height, window.innerHeight);
@@ -510,7 +516,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       const p = scrollProgressRef.current;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, drawH);
 
       if (!reducedMotion && !isCoarsePointer) {
         pointer.curX += (pointer.targetX - pointer.curX) * Math.min(1, dtSec * 3.5);
@@ -585,9 +591,16 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
 
         ctx.globalAlpha = alpha;
         ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(px, py, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (s.r < 0.8) {
+          // Pinpricks: a square is indistinguishable from a circle at this size, and far
+          // cheaper than building and filling an arc path
+          const d = s.r * 1.8;
+          ctx.fillRect(px - d / 2, py - d / 2, d, d);
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         if (s.hasGlint && clear > 0.9 && alpha > 0.42 && curY < 0.56) {
           drawFourPointGlint(ctx, px, py, s.glintSize, alpha, s.color);
@@ -777,7 +790,10 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     const startTime = lastTime;
 
     const tick = (now: number) => {
-      if (FRAME_BUDGET_MS && now - lastDraw < FRAME_BUDGET_MS) return;
+      const busy =
+        shooting !== null ||
+        introSeconds() < HERO_INTRO.starsStart + HERO_INTRO.starsDuration + 0.2;
+      if (!busy && now - lastDraw < CALM_FRAME_MS) return;
       lastDraw = now;
       const dtSec = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;

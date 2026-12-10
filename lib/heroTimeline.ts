@@ -22,7 +22,6 @@ export const HERO_INTRO = {
   title: 0.95,
   place: 1.2,
   tagline: 1.35,
-  cta: 1.5,
   cue: 2.4,
 } as const;
 

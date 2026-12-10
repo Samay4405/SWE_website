@@ -91,19 +91,6 @@ export function AboutPageContent() {
     },
   };
 
-  const backdropShapeVariant = {
-    hidden: { opacity: 0, scale: 0.92, rotate: -1 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      rotate: 0,
-      transition: {
-        duration: 0.95,
-        ease: [0.16, 1, 0.3, 1] as const,
-        delay: 0.05,
-      },
-    },
-  };
 
   return (
     <div className="w-full bg-transparent overflow-hidden select-none py-14 sm:py-20 lg:py-24 space-y-24 sm:space-y-28 lg:space-y-36">
@@ -183,12 +170,6 @@ export function AboutPageContent() {
             className="lg:col-span-7 relative w-full flex items-center justify-center lg:justify-end"
           >
             <div className="relative w-full max-w-[620px] lg:max-w-none">
-              {/* Subtle offset background backdrop in muted lavender */}
-              <motion.div
-                variants={backdropShapeVariant}
-                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] dark:from-surface-3 via-[#F4F1FA] dark:via-surface-2 to-[#FAF8FD] dark:to-surface-2 border border-[#E6E0F1]/70 dark:border-line/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
-                aria-hidden="true"
-              />
 
               {/* Editorial frame with rounded corners & purple glow */}
               <motion.div

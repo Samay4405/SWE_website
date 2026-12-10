@@ -64,19 +64,6 @@ export function About() {
     },
   };
 
-  const backdropShapeVariant = {
-    hidden: { opacity: 0, scale: 0.92, rotate: -1 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      rotate: 0,
-      transition: {
-        duration: 1.1,
-        ease: [0.16, 1, 0.3, 1] as const,
-        delay: 0.05,
-      },
-    },
-  };
 
   return (
     <section
@@ -160,12 +147,6 @@ export function About() {
           >
             <div className="relative w-full max-w-[620px] lg:max-w-none">
               
-              {/* Optional Subtle Offset Background Backdrop in Muted Lavender */}
-              <motion.div
-                variants={backdropShapeVariant}
-                className="absolute -inset-3 sm:-inset-4 md:-inset-5 rounded-[28px] sm:rounded-[34px] bg-gradient-to-tr from-[#EBE6F5] dark:from-surface-3 via-[#F4F1FA] dark:via-surface-2 to-[#FAF8FD] dark:to-surface-2 border border-[#E6E0F1]/70 dark:border-line/70 -z-10 shadow-[0_12px_36px_-18px_rgba(91,84,120,0.14)]"
-                aria-hidden="true"
-              />
 
               {/* Editorial Frame with Asymmetric Softly Rounded Corners */}
               <motion.div

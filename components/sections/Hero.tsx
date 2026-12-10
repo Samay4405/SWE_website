@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { cormorantGaramond } from "@/lib/fonts";
-import { scrollToSection } from "@/lib/scrollToSection";
 import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
 import { heroIntroCssVars } from "@/lib/heroTimeline";
 import { HeroNightSky } from "./HeroNightSky";
 import { HeroHorizonScene } from "./HeroHorizonScene";
 import "./Hero.css";
 
-const ROTATING_WORDS = ["lead", "collaborate", "network", "innovate", "build", "inspire"];
+/* Every word is 7+ letters, so the line keeps a steady, generous rhythm */
+const ROTATING_WORDS = [
+  "innovate",
+  "collaborate",
+  "empower",
+  "inspire",
+  "network",
+  "explore",
+  "pioneer",
+  "engineer",
+  "discover",
+  "achieve",
+];
 
 /* Opening timeline (lib/heroTimeline.ts) exposed to the CSS as --hd-t-* custom properties */
 const INTRO_STYLE = heroIntroCssVars() as React.CSSProperties;
@@ -56,6 +66,7 @@ export function Hero() {
     // --hd-py, -1..1). Mouse only, and off for reduced motion.
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0, last: 0 };
+    const scene = section.querySelector<HTMLElement>(".hero-dawn__scene");
     const stepPointer = (now: number) => {
       const dt = Math.min(0.05, (now - (pointer.last || now)) / 1000);
       pointer.last = now;
@@ -69,8 +80,9 @@ export function Hero() {
         pointer.last = 0;
         stopFrameTask(stepPointer);
       }
-      section.style.setProperty("--hd-px", pointer.x.toFixed(4));
-      section.style.setProperty("--hd-py", pointer.y.toFixed(4));
+      // Set on the landscape only, so the heading and the glass buttons never restyle
+      scene?.style.setProperty("--hd-px", pointer.x.toFixed(4));
+      scene?.style.setProperty("--hd-py", pointer.y.toFixed(4));
     };
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !onScreen) return;
@@ -164,21 +176,6 @@ export function Hero() {
               </em>
             </span>
           </p>
-
-          <div className="hero-dawn__cta hero-dawn__in hero-dawn__in--cta">
-            <Link href="/contact" className="hero-dawn__btn">
-              Join the Community
-            </Link>
-            <a
-              href="#newsletter"
-              className="hero-dawn__btn"
-              onClick={(e) => {
-                if (scrollToSection("newsletter")) e.preventDefault();
-              }}
-            >
-              Newsletter
-            </a>
-          </div>
         </div>
 
         {/* Thin scroll cue: hints that the scene continues, fades as scrolling starts */}
