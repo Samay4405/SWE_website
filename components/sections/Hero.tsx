@@ -1,15 +1,30 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { cormorantGaramond } from "@/lib/fonts";
-import { scrollToSection } from "@/lib/scrollToSection";
+import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
+import { heroIntroCssVars } from "@/lib/heroTimeline";
 import { HeroNightSky } from "./HeroNightSky";
 import { HeroHorizonScene } from "./HeroHorizonScene";
 import "./Hero.css";
 
-const ROTATING_WORDS = ["lead", "collaborate", "network", "innovate", "build", "inspire"];
+/* Every word is 7+ letters, so the line keeps a steady, generous rhythm */
+const ROTATING_WORDS = [
+  "innovate",
+  "collaborate",
+  "empower",
+  "inspire",
+  "network",
+  "explore",
+  "pioneer",
+  "engineer",
+  "discover",
+  "achieve",
+];
+
+/* Opening timeline (lib/heroTimeline.ts) exposed to the CSS as --hd-t-* custom properties */
+const INTRO_STYLE = heroIntroCssVars() as React.CSSProperties;
 
 export function Hero() {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -20,10 +35,9 @@ export function Hero() {
     if (!section) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let rafId = 0;
 
     const updateProgress = () => {
-      rafId = 0;
+      stopFrameTask(updateProgress);
       const rect = section.getBoundingClientRect();
       // Progress 0 at top of page -> 1 as hero scrolls smoothly into the white sections below
       const travel = Math.max(1, rect.height * 0.78);
@@ -34,18 +48,50 @@ export function Hero() {
       section.toggleAttribute("data-scrolled", p > 0.12);
     };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
-    };
+    // Measured on the shared hero frame loop (at most once per frame)
+    const onScroll = () => startFrameTask(updateProgress);
 
-    // Pause the CSS loops (wave drift, scroll cue) while the hero is off-screen,
-    // matching the star canvas, which already stops its own loop
+    // Pause the CSS loops (wave drift, scroll cue) while the hero is off-screen or the
+    // tab is hidden, matching the canvas and telescope, which stop their own frames
+    let onScreen = true;
+    const syncPaused = () => section.toggleAttribute("data-offscreen", !onScreen || document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
-      section.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      onScreen = entry.isIntersecting;
+      syncPaused();
     });
     observer.observe(section);
+    document.addEventListener("visibilitychange", syncPaused);
+
+    // Pointer depth: every landscape layer shifts by its depth (Hero.css reads --hd-px and
+    // --hd-py, -1..1). Mouse only, and off for reduced motion.
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, last: 0 };
+    const scene = section.querySelector<HTMLElement>(".hero-dawn__scene");
+    const stepPointer = (now: number) => {
+      const dt = Math.min(0.05, (now - (pointer.last || now)) / 1000);
+      pointer.last = now;
+      const k = 1 - Math.exp(-dt * 4);
+      pointer.x += (pointer.tx - pointer.x) * k;
+      pointer.y += (pointer.ty - pointer.y) * k;
+      const settled = Math.abs(pointer.tx - pointer.x) < 0.002 && Math.abs(pointer.ty - pointer.y) < 0.002;
+      if (settled) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+        pointer.last = 0;
+        stopFrameTask(stepPointer);
+      }
+      // Set on the landscape only, so the heading and the glass buttons never restyle
+      scene?.style.setProperty("--hd-px", pointer.x.toFixed(4));
+      scene?.style.setProperty("--hd-py", pointer.y.toFixed(4));
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !onScreen) return;
+      pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      startFrameTask(stepPointer);
+    };
+    const trackPointer = finePointer && !reducedMotion;
+    if (trackPointer) window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -53,7 +99,10 @@ export function Hero() {
 
     return () => {
       observer.disconnect();
-      window.cancelAnimationFrame(rafId);
+      stopFrameTask(updateProgress);
+      stopFrameTask(stepPointer);
+      if (trackPointer) window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("visibilitychange", syncPaused);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -64,11 +113,17 @@ export function Hero() {
       ref={heroRef}
       className={`hero-dawn ${cormorantGaramond.variable}`}
       aria-labelledby="hero-title"
+      style={INTRO_STYLE}
     >
       {/* Continuous Night-to-Sunrise atmospheric sky canvas */}
       <div className="hero-dawn__sky" aria-hidden="true" />
       <div className="hero-dawn__nebula" aria-hidden="true" />
+      {/* Faint Milky Way: a static band concentric with the sky's rotation centre, so it
+          never needs redrawing while the stars turn */}
+      <div className="hero-dawn__milkyway" aria-hidden="true" />
       <div className="hero-dawn__sunrise-veil" aria-hidden="true" />
+      {/* Opening only: a twilight veil that lifts as the sky deepens into night */}
+      <div className="hero-dawn__dusk-veil" aria-hidden="true" />
       <div className="hero-dawn__grain" aria-hidden="true" />
 
       {/* High-DPI starfield, authentic constellations & occasional shooting stars */}
@@ -80,7 +135,7 @@ export function Hero() {
       {/* First-viewport framed stage: expansive sky above, editorial typography anchored bottom-centre */}
       <div className="hero-dawn__stage">
         <div className="hero-dawn__content">
-          <p className="hero-dawn__eyebrow hero-dawn__in" style={{ animationDelay: "0.08s" }}>
+          <p className="hero-dawn__eyebrow hero-dawn__in hero-dawn__in--eyebrow">
             <span aria-hidden="true" className="hero-dawn__rule" />
             Student Chapter
             <span aria-hidden="true" className="hero-dawn__rule" />
@@ -93,20 +148,20 @@ export function Hero() {
             <span className="hero-dawn__line">Engineers</span>
           </h1>
 
-          <p className="hero-dawn__place hero-dawn__in" style={{ animationDelay: "0.3s" }}>
+          <p className="hero-dawn__place hero-dawn__in hero-dawn__in--place">
             <span aria-hidden="true" className="hero-dawn__place-dash" />
             MIT-WPU · Pune
             <span aria-hidden="true" className="hero-dawn__place-dash" />
           </p>
 
-          <p className="hero-dawn__tagline hero-dawn__in" style={{ animationDelay: "0.42s" }}>
+          <p className="hero-dawn__tagline hero-dawn__in hero-dawn__in--tagline">
             We&rsquo;re here to{" "}
             <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
             <span className="hero-dawn__words" aria-hidden="true">
               {/* Invisible sizers preserve width so the centered line never shifts */}
               {ROTATING_WORDS.map((word) => (
                 <em key={word} className="hero-dawn__sizer">
-                  {word}|
+                  {word}
                 </em>
               ))}
               <em>
@@ -115,26 +170,12 @@ export function Hero() {
                   speed={90}
                   deleteSpeed={50}
                   waitTime={1600}
-                  cursorChar="|"
+                  cursorChar=""
+                  cursorClassName="hero-dawn__caret"
                 />
               </em>
             </span>
           </p>
-
-          <div className="hero-dawn__cta hero-dawn__in" style={{ animationDelay: "0.54s" }}>
-            <Link href="/contact" className="hero-dawn__btn">
-              Join the Community
-            </Link>
-            <a
-              href="#newsletter"
-              className="hero-dawn__btn"
-              onClick={(e) => {
-                if (scrollToSection("newsletter")) e.preventDefault();
-              }}
-            >
-              Newsletter
-            </a>
-          </div>
         </div>
 
         {/* Thin scroll cue: hints that the scene continues, fades as scrolling starts */}

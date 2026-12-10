@@ -96,7 +96,7 @@ export function Navbar() {
           }}
         />
         {/* Full-width container: extreme left logo, centered links, extreme right CTA */}
-        <nav className="w-full px-6 sm:px-8 md:px-6 lg:px-12 flex items-center justify-between h-16 md:h-18">
+        <nav className="w-full px-5 sm:px-6 md:px-5 lg:px-8 flex items-center justify-between h-16 md:h-18">
           {/* ── LEFT: Supplied SWE Logo at extreme left ── */}
           <div className="flex-1 md:flex-none lg:flex-1 flex justify-start items-center">
             <Link
@@ -121,7 +121,9 @@ export function Navbar() {
               </div>
               <span
                 className={cn(
-                  "font-heading font-semibold text-xs lg:text-sm tracking-widest uppercase whitespace-nowrap transition-colors duration-300 border-l pl-2.5 select-none",
+                  // Nudged down to sit on the "swe" wordmark's centre line (the gear
+                  // rises above it, so the image box centre reads too high).
+                  "font-heading font-semibold text-xs lg:text-sm leading-none tracking-widest uppercase whitespace-nowrap transition-colors duration-300 border-l pl-2.5 py-0.5 select-none translate-y-[3px] sm:translate-y-[4px] lg:translate-y-[5px]",
                   onDarkHero
                     ? "border-white/25 text-white/80 group-hover:text-white"
                     : "border-line-strong text-ink-soft group-hover:text-ink"

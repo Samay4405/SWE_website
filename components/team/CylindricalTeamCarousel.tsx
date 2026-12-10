@@ -19,6 +19,12 @@ interface CylindricalTeamCarouselProps {
   className?: string;
 }
 
+/** Horizontal edge fade: transparent at each side, fully visible after --edge-fade */
+const EDGE_FADE_MASK =
+  "linear-gradient(to right, transparent 0, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent 100%)";
+/** How far the mask area extends above/below the stage (px), so shadows aren't clipped */
+const EDGE_MASK_BLEED = 60;
+
 export function CylindricalTeamCarousel({
   members,
   size = "default",
@@ -34,7 +40,14 @@ export function CylindricalTeamCarousel({
   // Responsive dimensions for card and cylinder:
   // - "default": Large hero scale (Core Team full width)
   // - "compact" and "heads": Shared dimensions for the two-column team sections
+  // - "heads": the same card height, slightly narrower with a tight gap. Its ring holds
+  //   far more cards than Core Team's, and the radius grows with (width + gap), so at the
+  //   compact spacing the neighbouring cards fell half outside the column. This brings
+  //   them fully into view (and the next ones fully out) without changing the rotation.
   const [cardDim, setCardDim] = useState(() => {
+    if (isHeads) {
+      return { width: 230, height: 370, gap: 6 };
+    }
     if (usesCompactDimensions) {
       return { width: 245, height: 370, gap: 24 };
     }
@@ -44,7 +57,15 @@ export function CylindricalTeamCarousel({
   useEffect(() => {
     const updateDimensions = () => {
       const w = window.innerWidth;
-      if (usesCompactDimensions) {
+      if (isHeads) {
+        if (w < 640) {
+          setCardDim({ width: 198, height: 330, gap: 6 });
+        } else if (w < 1024) {
+          setCardDim({ width: 212, height: 345, gap: 6 });
+        } else {
+          setCardDim({ width: 230, height: 370, gap: 6 });
+        }
+      } else if (usesCompactDimensions) {
         if (w < 640) {
           setCardDim({ width: 210, height: 330, gap: 18 });
         } else if (w < 1024) {
@@ -66,7 +87,7 @@ export function CylindricalTeamCarousel({
     updateDimensions();
     window.addEventListener("resize", updateDimensions, { passive: true });
     return () => window.removeEventListener("resize", updateDimensions);
-  }, [usesCompactDimensions]);
+  }, [isHeads, usesCompactDimensions]);
 
   const stepAngle = 360 / faceCount;
 
@@ -159,6 +180,24 @@ export function CylindricalTeamCarousel({
 
   return (
     <div className={`relative w-full select-none ${className}`}>
+      {/* Soft left/right edge fade. Done as a mask on the cards themselves rather than
+          a page-coloured overlay, so it never paints a dark band over the background
+          (e.g. when the cursor glow lights it). The equal negative margin + padding
+          extends the mask area vertically so card shadows aren't clipped, without
+          changing the layout. */}
+      <div
+        className={
+          isHeads
+            ? "[--edge-fade:1rem] sm:[--edge-fade:1.5rem]"
+            : "[--edge-fade:2rem] sm:[--edge-fade:3.5rem] md:[--edge-fade:4rem]"
+        }
+        style={{
+          marginBlock: -EDGE_MASK_BLEED,
+          paddingBlock: EDGE_MASK_BLEED,
+          WebkitMaskImage: EDGE_FADE_MASK,
+          maskImage: EDGE_FADE_MASK,
+        }}
+      >
       {/* ── 3D Cylindrical Stage ── */}
       <div
         className="relative w-full overflow-visible py-2 sm:py-3"
@@ -167,20 +206,6 @@ export function CylindricalTeamCarousel({
           height: `${stageHeight}px`,
         }}
       >
-        {/* Left & Right Editorial Vignette Overlays (Softly frames the carousel within its column width without hiding neighbours) */}
-        <div
-          className={`pointer-events-none absolute left-0 top-0 bottom-0 ${
-            isHeads ? "w-4 sm:w-6" : "w-8 sm:w-14 md:w-16"
-          } bg-gradient-to-r from-[#FCFBFE] dark:from-page to-transparent z-10`}
-          aria-hidden="true"
-        />
-        <div
-          className={`pointer-events-none absolute right-0 top-0 bottom-0 ${
-            isHeads ? "w-4 sm:w-6" : "w-8 sm:w-14 md:w-16"
-          } bg-gradient-to-l from-[#FCFBFE] dark:from-page to-transparent z-10`}
-          aria-hidden="true"
-        />
-
         <div
           className="relative mx-auto flex h-full w-full items-center justify-center cursor-grab active:cursor-grabbing overflow-visible"
           style={{
@@ -333,6 +358,7 @@ export function CylindricalTeamCarousel({
             })}
           </motion.div>
         </div>
+      </div>
       </div>
 
       {/* ── Centered Carousel Navigation ── */}
