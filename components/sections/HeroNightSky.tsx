@@ -506,7 +506,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${drawH}px`;
 
-      const targetCount = width < 640 ? 640 : width < 1024 ? 1150 : 1700;
+      const targetCount = width < 640 ? 830 : width < 1024 ? 1500 : 2200;
       sector = skySector(width, height, window.innerHeight);
       stars = generateStars(targetCount, width, height, sector);
       measureHeading();
