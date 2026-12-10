@@ -466,10 +466,31 @@
   width: 1100px;
   height: 1100px;
   margin: -550px 0 0 -550px;
-  border-radius: 50%;
+  /* Gaussian-like falloff (many eased stops, no linear knee) so the glow has no
+     visible rim: it dissolves to nothing well inside the box. */
   background:
-    radial-gradient(circle at center, var(--cursor-glow-core) 0%, transparent 22%),
-    radial-gradient(circle at center, var(--cursor-glow) 0%, transparent 62%);
+    radial-gradient(
+      circle closest-side at center,
+      color-mix(in srgb, var(--cursor-glow-core) 100%, transparent) 0%,
+      color-mix(in srgb, var(--cursor-glow-core) 78%, transparent) 7%,
+      color-mix(in srgb, var(--cursor-glow-core) 45%, transparent) 14%,
+      color-mix(in srgb, var(--cursor-glow-core) 18%, transparent) 21%,
+      color-mix(in srgb, var(--cursor-glow-core) 5%, transparent) 28%,
+      transparent 36%
+    ),
+    radial-gradient(
+      circle closest-side at center,
+      color-mix(in srgb, var(--cursor-glow) 100%, transparent) 0%,
+      color-mix(in srgb, var(--cursor-glow) 93%, transparent) 10%,
+      color-mix(in srgb, var(--cursor-glow) 76%, transparent) 20%,
+      color-mix(in srgb, var(--cursor-glow) 54%, transparent) 30%,
+      color-mix(in srgb, var(--cursor-glow) 33%, transparent) 40%,
+      color-mix(in srgb, var(--cursor-glow) 17%, transparent) 50%,
+      color-mix(in srgb, var(--cursor-glow) 7.5%, transparent) 60%,
+      color-mix(in srgb, var(--cursor-glow) 2.5%, transparent) 70%,
+      color-mix(in srgb, var(--cursor-glow) 0.6%, transparent) 80%,
+      transparent 90%
+    );
   opacity: 0;
   transition: opacity 0.6s ease;
   will-change: transform;

@@ -49,19 +49,11 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     alt: "SWE MIT-WPU community photo, January 2026, moment 1",
   },
   {
-    id: "20260929_163749",
-    img: "/images/gallery/community/20260929_163749.jpg",
-    width: 4080,
-    height: 3060,
-    title: "SWE Community Moment 06",
-    alt: "SWE MIT-WPU community photo, September 2026, moment 1",
-  },
-  {
     id: "20260929_163754",
     img: "/images/gallery/community/20260929_163754.jpg",
     width: 3060,
     height: 4080,
-    title: "SWE Community Moment 07",
+    title: "SWE Community Moment 06",
     alt: "SWE MIT-WPU community photo, September 2026, moment 2",
   },
   {
@@ -69,7 +61,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/GMC17012026_091857.jpg",
     width: 4080,
     height: 3060,
-    title: "SWE Community Moment 08",
+    title: "SWE Community Moment 07",
     alt: "SWE MIT-WPU community photo, January 2026, moment 2",
   },
   {
@@ -77,7 +69,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG-20250801-WA0006.jpg",
     width: 1233,
     height: 1280,
-    title: "SWE Community Moment 09",
+    title: "SWE Community Moment 08",
     alt: "SWE MIT-WPU community photo, August 2025, moment 1",
   },
   {
@@ -85,7 +77,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG-20250801-WA0017.jpg",
     width: 1600,
     height: 1200,
-    title: "SWE Community Moment 10",
+    title: "SWE Community Moment 09",
     alt: "SWE MIT-WPU community photo, August 2025, moment 2",
   },
   {
@@ -93,7 +85,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG-20250801-WA0089.jpg",
     width: 3120,
     height: 4160,
-    title: "SWE Community Moment 11",
+    title: "SWE Community Moment 10",
     alt: "SWE MIT-WPU community photo, August 2025, moment 3",
   },
   {
@@ -101,7 +93,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG-20250807-WA0003.jpg",
     width: 4160,
     height: 3120,
-    title: "SWE Community Moment 12",
+    title: "SWE Community Moment 11",
     alt: "SWE MIT-WPU community photo, August 2025, moment 4",
   },
   {
@@ -109,7 +101,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_20260117_120339210_HDR_AE.jpg",
     width: 2304,
     height: 4096,
-    title: "SWE Community Moment 13",
+    title: "SWE Community Moment 12",
     alt: "SWE MIT-WPU community photo, January 2026, moment 3",
   },
   {
@@ -117,7 +109,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_2388.JPG",
     width: 3666,
     height: 2062,
-    title: "SWE Community Moment 14",
+    title: "SWE Community Moment 13",
     alt: "SWE MIT-WPU community photo, moment 14",
   },
   {
@@ -125,7 +117,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_2402.jpg",
     width: 4032,
     height: 2268,
-    title: "SWE Community Moment 15",
+    title: "SWE Community Moment 14",
     alt: "SWE MIT-WPU community photo, moment 15",
   },
   {
@@ -133,7 +125,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_4483.jpg",
     width: 3024,
     height: 4032,
-    title: "SWE Community Moment 16",
+    title: "SWE Community Moment 15",
     alt: "SWE MIT-WPU community photo, moment 16",
   },
   {
@@ -141,7 +133,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_4725.jpg",
     width: 4284,
     height: 5712,
-    title: "SWE Community Moment 17",
+    title: "SWE Community Moment 16",
     alt: "SWE MIT-WPU community photo, moment 17",
   },
   {
@@ -149,7 +141,7 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_9922.jpg",
     width: 5712,
     height: 3213,
-    title: "SWE Community Moment 18",
+    title: "SWE Community Moment 17",
     alt: "SWE MIT-WPU community photo, moment 18",
   },
   {
@@ -157,7 +149,47 @@ export const galleryMasonryItems: GalleryMasonryItem[] = [
     img: "/images/gallery/community/IMG_9929.jpg",
     width: 4032,
     height: 3024,
-    title: "SWE Community Moment 19",
+    title: "SWE Community Moment 18",
     alt: "SWE MIT-WPU community photo, moment 19",
+  },
+  {
+    id: "icebreaker-batch-ceremony-2025",
+    img: "/images/events/icebreaker-batch-ceremony-2025.jpg",
+    width: 1364,
+    height: 768,
+    title: "SWE Community Moment 19",
+    alt: "SWE MIT-WPU Icebreaker and batch ceremony, 2025",
+  },
+  {
+    id: "orientation-2025",
+    img: "/images/events/orientation-2025.jpg",
+    width: 1024,
+    height: 768,
+    title: "SWE Community Moment 20",
+    alt: "SWE MIT-WPU Orientation 2025 group photo",
+  },
+  {
+    id: "orientation-2026",
+    img: "/images/events/orientation-2026.jpg",
+    width: 1024,
+    height: 768,
+    title: "SWE Community Moment 21",
+    alt: "SWE MIT-WPU Orientation 2026 group photo",
+  },
+  {
+    id: "resq-centre-visit-2025",
+    img: "/images/events/resq-centre-visit-2025.jpg",
+    width: 1024,
+    height: 768,
+    title: "SWE Community Moment 22",
+    alt: "SWE MIT-WPU members at the ResQ centre visit, 2025",
+  },
+  {
+    id: "we-local-bengaluru-2026",
+    img: "/images/events/we-local-bengaluru-2026.jpg",
+    width: 768,
+    height: 1024,
+    title: "SWE Community Moment 23",
+    alt: "SWE MIT-WPU delegates at WE Local Bengaluru 2026",
   },
 ];

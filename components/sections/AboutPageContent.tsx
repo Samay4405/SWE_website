@@ -311,6 +311,9 @@ export function AboutPageContent() {
               Do
             </span>
           </h2>
+          <p className="mt-4 text-base sm:text-[1.05rem] font-light leading-[1.7] text-ink-soft text-balance">
+            Hands-on learning, real connections, and a community that shows up for each other.
+          </p>
         </motion.div>
 
         <motion.div

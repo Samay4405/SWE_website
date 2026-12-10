@@ -16,6 +16,8 @@
   /* Space the removed CTA buttons used to take (their 1.5x gap + 48px row), held below
      the text so the heading block stays exactly where it was */
   --hd-cta-space: calc(var(--hd-gap) * 1.5 + 48px);
+  /* Height of the closing strip below the first screen; its lower part fades to the page */
+  --hd-tail: clamp(150px, 24svh, 250px);
   --hd-editorial: var(--font-editorial), "Cormorant Garamond", Georgia, serif;
   --hd-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
   --hd-sans: var(--font-body), system-ui, sans-serif;
@@ -29,7 +31,10 @@
   /* Sit cleanly underneath the fixed transparent navbar */
   margin-top: -4rem;
   overflow: clip;
-  background: #ffffff;
+  /* Transparent: the sky layer paints the hero, and its closing strip fades out so the
+     page background (and the cursor glow behind the content) continues through it, with
+     no seam where the next section begins */
+  background: transparent;
   color: #ffffff;
 }
 
@@ -63,7 +68,7 @@
     #fce2da 80%,
     #fef0ec 86%,
     #fffaf8 92%,
-    #ffffff 97%
+    rgba(255, 255, 255, 0) 100%
   );
 }
 
@@ -134,7 +139,8 @@
     rgba(252, 208, 198, 0.3) 32%,
     rgba(255, 228, 220, 0.62) 56%,
     rgba(255, 246, 242, 0.92) 76%,
-    #ffffff 90%
+    #ffffff 88%,
+    rgba(255, 255, 255, 0) 100%
   );
   opacity: calc(var(--scroll-p) * 0.72);
 }
@@ -178,6 +184,9 @@
   background: url("/images/hero/grain.png") repeat;
   background-size: 128px 128px;
   opacity: 0.7;
+  /* The page below has no grain: fade it out across the closing strip (static layer) */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--hd-tail)), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--hd-tail)), transparent 100%);
 }
 
 /* ── Starfield & Constellations Canvas ── */
@@ -201,6 +210,9 @@
   z-index: 5;
   pointer-events: none;
   overflow: visible;
+  /* Sinking hills, mist and bloom may reach into the closing strip, but stop before its
+     fading part, so nothing dark ever shows through the hand-off to the page */
+  clip-path: inset(-100vh -40px calc(var(--hd-tail) * -0.55) -40px);
 }
 
 /* Delicate crescent moon in quiet upper-right sky (clear pocket between Cygnus & Orion) */
@@ -795,15 +807,16 @@
 .hero-dawn__transition {
   position: relative;
   z-index: 8;
-  height: clamp(150px, 24svh, 250px);
+  height: var(--hd-tail);
   pointer-events: none;
   /* Ramps up early so the base of the solid foreground hill dissolves into the page */
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(253, 241, 236, 0.5) 22%,
-    rgba(255, 250, 248, 0.86) 50%,
-    #ffffff 78%
+    rgba(253, 241, 236, 0.5) 18%,
+    rgba(255, 250, 248, 0.86) 38%,
+    #ffffff 55%,
+    rgba(255, 255, 255, 0) 100%
   );
 }
 
@@ -966,18 +979,14 @@
 
 
 
-  .hero-dawn__transition {
-    height: clamp(120px, 19svh, 185px);
+  .hero-dawn {
+    --hd-tail: clamp(120px, 19svh, 185px);
   }
 }
 
 /* ── Dark mode ──
    No sunrise: the dusk horizon stays, then the night sky settles straight into the
    page's own midnight background, so the hero and the site read as one sky. */
-.dark .hero-dawn {
-  background: var(--bg);
-}
-
 .dark .hero-dawn__sky {
   background: linear-gradient(
     180deg,
@@ -994,7 +1003,7 @@
     #3a2d5a 72%,
     #1a1a3a 80%,
     #0e1328 88%,
-    var(--bg) 96%
+    color-mix(in srgb, var(--bg) 0%, transparent) 100%
   );
 }
 
@@ -1018,8 +1027,9 @@
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--bg) 0%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 55%, transparent) 45%,
-    var(--bg) 100%
+    color-mix(in srgb, var(--bg) 55%, transparent) 35%,
+    var(--bg) 55%,
+    color-mix(in srgb, var(--bg) 0%, transparent) 100%
   );
 }
 

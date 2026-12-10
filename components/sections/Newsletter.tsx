@@ -59,6 +59,17 @@ export function Newsletter() {
     return "is-hidden";
   };
 
+  // Soft reveal as the section scrolls into view (once): the heading, then the story
+  const reveal = (delay: number) =>
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 28 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, amount: 0.25 },
+          transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
+
   return (
     <section
       ref={sectionRef}
@@ -71,16 +82,16 @@ export function Newsletter() {
         if (e.key === "ArrowRight") step(1);
       }}
     >
-      <header className="news__header">
+      <motion.header className="news__header" {...reveal(0)}>
         <h2 id="news-title" className="news__heading">
           The SWE <em>Scoop</em>
         </h2>
         <p className="news__intro">
           A little update on big ideas, upcoming events, and everything happening in our engineering community.
         </p>
-      </header>
+      </motion.header>
 
-      <div className="news__grid">
+      <motion.div className="news__grid" {...reveal(0.14)}>
         <div className="news__photos">
           {STORIES.map(({ id, focus, event: item }, i) => (
             <div key={id} className={`news__photo ${position(i)}`} aria-hidden={i !== index}>
@@ -134,7 +145,7 @@ export function Newsletter() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

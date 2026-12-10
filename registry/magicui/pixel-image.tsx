@@ -137,6 +137,32 @@ export function PixelImage({
           />
         );
       })}
+
+      {/* Seamless copy laid over the tiles once they have all landed. Tiles sit on
+          fractional pixel edges, which can leave hairline gaps; this hides them.
+          Same 100% x 100% sizing as the tile mosaic, so the swap is invisible. */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
+        animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.25,
+          delay: prefersReducedMotion
+            ? 0
+            : (maxAnimationDelay + pixelFadeInDuration) / 1000,
+          ease: "linear",
+        }}
+        style={{
+          backgroundImage: `url(${src})`,
+          backgroundSize: "100% 100%",
+          backgroundRepeat: "no-repeat",
+          filter: isColorRevealed ? "grayscale(0%)" : "grayscale(100%)",
+          transition: prefersReducedMotion
+            ? "none"
+            : "filter 0.9s cubic-bezier(0.16, 1, 0.3, 1)",
+        }}
+        className="absolute inset-0 pointer-events-none"
+      />
     </div>
   );
 }
