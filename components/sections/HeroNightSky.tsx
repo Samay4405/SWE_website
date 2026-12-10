@@ -9,16 +9,18 @@ interface HeroNightSkyProps {
 }
 
 interface Star {
-  x: number; // normalized 0..1
-  y: number; // normalized 0..0.82
+  /** Position relative to the sky pivot at rest, and its angle around it */
+  dx: number;
+  dy: number;
+  theta: number;
   r: number; // radius in CSS px
   baseAlpha: number;
-  layer: 0 | 1 | 2;
   twinkles: boolean;
   twinklePeriod: number;
   twinklePhase: number;
   twinkleDepth: number;
   color: string;
+  glow: boolean;
   hasGlint: boolean;
   glintSize: number;
 }
@@ -58,15 +60,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function wrapRange(v: number, min: number, span: number): number {
-  const m = (((v - min) % span) + span) % span;
-  return min + m;
-}
-
-/**
- * Five recognizable real-sky constellations — every constellation drifts continuously
- * at its own slight slow velocity and wraps seamlessly across the sky.
- */
+/** Five recognisable real-sky constellations; they turn with the rest of the sky */
 const CONSTELLATIONS: ConstellationDef[] = [
   {
     id: "cassiopeia",
@@ -162,160 +156,155 @@ const CONSTELLATIONS: ConstellationDef[] = [
   },
 ];
 
+/** Real-sky colour spread: mostly white, blue-white and pale gold, with a few deeper
+ *  blue and orange stars (weights repeat the common tints) */
 const STAR_TINTS = [
   "#ffffff",
   "#ffffff",
   "#ffffff",
-  "#e6efff",
-  "#d5e5ff",
-  "#fff7eb",
-  "#ffedd8",
-  "#ebe3ff",
+  "#f4f6ff",
+  "#e3ecff",
+  "#d3e2ff",
+  "#bcd2ff",
+  "#fff8ec",
+  "#fff0d8",
+  "#ffe2bd",
+  "#ffd0a2",
+  "#ffbf94",
+  "#efe6ff",
 ];
 
 /**
- * The whole sky (every star and every constellation) drifts as ONE layer at this
- * single pace, so nothing appears to slide past anything else.
- * Screen widths per second: ~3.2px/s at 1440px.
+ * The whole sky turns, very slowly, around a point well above the screen (like the
+ * real sky around the pole star), as ONE rigid layer. The Milky Way band in Hero.css
+ * is centred on the same point, so it stays put while the stars turn.
+ * SKY_SPIN is radians per second: ~3px/s at the heading's distance from the pivot.
  */
-const SKY_DRIFT = -0.0022;
+const SKY_PIVOT_X = 0.62; // fraction of width
+const SKY_PIVOT_Y = -1.4; // fraction of viewport height (negative = above the top)
+const SKY_SPIN = 0.0018;
+/** Horizontal margin (fraction of width) the turning sector extends past each edge */
+const SECTOR_MARGIN_X = 0.18;
 /** Shared pointer-parallax and scroll-lift factors (px), identical for every star */
 const SKY_POINTER_X = 6;
 const SKY_POINTER_Y = 4;
 const SKY_SCROLL = 0.65;
 
+/** The annular sector (around the pivot) that covers the sky at any rotation */
+interface SkySector {
+  px: number;
+  py: number;
+  theta0: number;
+  span: number;
+  r0: number;
+  r1: number;
+}
+
+function skySector(width: number, height: number, viewportH: number): SkySector {
+  const px = width * SKY_PIVOT_X;
+  const py = viewportH * SKY_PIVOT_Y;
+  const left = -width * SECTOR_MARGIN_X;
+  const right = width * (1 + SECTOR_MARGIN_X);
+  const top = height * Y_MIN;
+  const bottom = height * Y_MAX;
+  const corners = [
+    [left, top],
+    [right, top],
+    [left, bottom],
+    [right, bottom],
+  ];
+  const angles = corners.map(([x, y]) => Math.atan2(y - py, x - px));
+  const radii = corners.map(([x, y]) => Math.hypot(x - px, y - py));
+  const theta0 = Math.min(...angles);
+  return {
+    px,
+    py,
+    theta0,
+    span: Math.max(...angles) - theta0,
+    r0: Math.max(0, top - py),
+    r1: Math.max(...radii),
+  };
+}
+
 /**
- * Generates an organically distributed, non-overlapping star field using a
- * jittered spatial grid with minimum-distance separation so stars never overlap,
- * never clump, and maintain even coverage across the entire sky forever.
+ * Evenly spread, non-overlapping stars over the turning sector: a jittered grid in
+ * (angle, radius²) space, which is uniform by area, plus a minimum pixel separation.
+ * Positions are stored relative to the pivot so a frame only has to rotate them.
  */
-function generateStars(targetCount: number, width: number, height: number): Star[] {
+function generateStars(targetCount: number, width: number, height: number, sector: SkySector): Star[] {
   const rand = mulberry32(20261208);
-  const aspect = Math.max(0.5, width / Math.max(1, height * Y_SPAN));
+  const density = targetCount / (width * height * Y_SPAN);
+  const area = 0.5 * sector.span * (sector.r1 * sector.r1 - sector.r0 * sector.r0);
+  const count = Math.round(density * area);
+  const meanR = (sector.r0 + sector.r1) / 2;
+  const aspect = (sector.span * meanR) / Math.max(1, sector.r1 - sector.r0);
+  const rows = Math.max(12, Math.round(Math.sqrt(count / aspect)));
+  const cols = Math.max(12, Math.round(count / rows));
 
-  // Stratified grid dimensions matching screen aspect ratio
-  const rows = Math.max(18, Math.round(Math.sqrt(targetCount / aspect)));
-  const cols = Math.max(20, Math.round(rows * aspect));
-
-  const cellW = 1 / cols;
-  const cellH = Y_SPAN / rows;
-
-  // Spatial occupancy check to guarantee zero overlapping stars (in pixel space)
   const minSepPx = width < 640 ? 6.5 : 7.5;
   const minSepSq = minSepPx * minSepPx;
-
-  // Seed occupied list with initial constellation star positions so background stars stay clear
-  const occupied: { px: number; py: number }[] = [];
-  for (const c of CONSTELLATIONS) {
-    for (const st of c.stars) {
-      occupied.push({ px: st.x * width, py: st.y * height });
-    }
-  }
-
-  // Bucketed spatial hash for O(1) neighbor distance checks
   const hashSize = Math.max(10, Math.ceil(minSepPx * 1.5));
-  const buckets = new Map<string, { px: number; py: number }[]>();
+  const buckets = new Map<string, { x: number; y: number }[]>();
   const keyFor = (bx: number, by: number) => `${bx},${by}`;
-
-  const addOccupied = (px: number, py: number) => {
-    const bx = Math.floor(px / hashSize);
-    const by = Math.floor(py / hashSize);
-    const k = keyFor(bx, by);
-    const list = buckets.get(k);
-    if (list) list.push({ px, py });
-    else buckets.set(k, [{ px, py }]);
-  };
-
-  for (const pt of occupied) addOccupied(pt.px, pt.py);
-
-  const isTooClose = (px: number, py: number) => {
-    const bx = Math.floor(px / hashSize);
-    const by = Math.floor(py / hashSize);
+  const isTooClose = (x: number, y: number) => {
+    const bx = Math.floor(x / hashSize);
+    const by = Math.floor(y / hashSize);
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         const list = buckets.get(keyFor(bx + dx, by + dy));
         if (!list) continue;
-        for (let i = 0; i < list.length; i++) {
-          const ddx = list[i].px - px;
-          const ddy = list[i].py - py;
+        for (const p of list) {
+          const ddx = p.x - x;
+          const ddy = p.y - y;
           if (ddx * ddx + ddy * ddy < minSepSq) return true;
         }
       }
     }
     return false;
   };
+  const occupy = (x: number, y: number) => {
+    const k = keyFor(Math.floor(x / hashSize), Math.floor(y / hashSize));
+    const list = buckets.get(k);
+    if (list) list.push({ x, y });
+    else buckets.set(k, [{ x, y }]);
+  };
 
+  const r0Sq = sector.r0 * sector.r0;
+  const r1Sq = sector.r1 * sector.r1;
   const stars: Star[] = [];
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      // Natural density tapering smoothly near the dawn horizon while keeping full sky populated
-      const rowNorm = row / rows;
-      const keepProb = rowNorm < 0.62 ? 0.95 : 0.95 - smoothstep(0.62, 1, rowNorm) * 0.45;
-      if (rand() > keepProb) continue;
+      if (rand() > 0.95) continue;
+      const u = (col + 0.12 + rand() * 0.76) / cols;
+      const v = (row + 0.12 + rand() * 0.76) / rows;
+      const theta = sector.theta0 + u * sector.span;
+      const radius = Math.sqrt(r0Sq + v * (r1Sq - r0Sq));
+      const dx = Math.cos(theta) * radius;
+      const dy = Math.sin(theta) * radius;
+      if (isTooClose(dx, dy)) continue;
+      occupy(dx, dy);
 
-      // Jitter organically inside the cell (leaving subtle margin to avoid edge collisions)
-      let x = (col + 0.14 + rand() * 0.72) * cellW;
-      let y = Y_MIN + (row + 0.14 + rand() * 0.72) * cellH;
-      let px = x * width;
-      let py = y * height;
-
-      if (isTooClose(px, py)) {
-        // One organic retry inside the cell
-        x = (col + 0.1 + rand() * 0.8) * cellW;
-        y = Y_MIN + (row + 0.1 + rand() * 0.8) * cellH;
-        px = x * width;
-        py = y * height;
-        if (isTooClose(px, py)) continue;
-      }
-
-      addOccupied(px, py);
-
-      const m = rand();
-      let r: number;
-      let baseAlpha: number;
-      let layer: 0 | 1 | 2;
-      let hasGlint = false;
-      let glintSize = 0;
-
-      if (m < 0.7) {
-        layer = 0;
-        r = 0.42 + rand() * 0.38;
-        baseAlpha = 0.24 + rand() * 0.38;
-      } else if (m < 0.93) {
-        layer = 1;
-        r = 0.82 + rand() * 0.42;
-        baseAlpha = 0.48 + rand() * 0.34;
-      } else if (m < 0.99) {
-        layer = 2;
-        r = 1.25 + rand() * 0.44;
-        baseAlpha = 0.72 + rand() * 0.24;
-      } else {
-        layer = 2;
-        r = 1.65 + rand() * 0.4;
-        baseAlpha = 0.88 + rand() * 0.12;
-        hasGlint = y < 0.56;
-        glintSize = 6.5 + rand() * 4.8;
-      }
-
-      const altitudeFade = 1 - smoothstep(0.48, Y_MAX, y);
-      baseAlpha *= 0.22 + 0.78 * altitudeFade;
-
-      const twinkles = rand() < 0.26;
+      // Magnitudes: many faint pinpricks, few bright stars (a steep power law)
+      const m = Math.pow(rand(), 5);
+      const r = 0.34 + m * 1.9;
+      const baseAlpha = Math.min(1, 0.2 + m * 0.95 + rand() * 0.2);
 
       stars.push({
-        x,
-        y,
+        dx,
+        dy,
+        theta,
         r,
         baseAlpha,
-        layer,
-        twinkles,
+        twinkles: rand() < 0.26,
         twinklePeriod: 9 + rand() * 14,
         twinklePhase: rand() * Math.PI * 2,
         twinkleDepth: 0.12 + rand() * 0.14,
         color: STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)],
-        hasGlint,
-        glintSize,
+        // The brightest few get a soft halo, and the very brightest a four-point glint
+        glow: r > 1.5,
+        hasGlint: r > 1.95 && rand() < 0.3,
+        glintSize: 6.5 + rand() * 4.8,
       });
     }
   }
@@ -451,9 +440,36 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     let height = 0;
     let dpr = 1;
     let stars: Star[] = [];
+    let sector: SkySector = { px: 0, py: 0, theta0: 0, span: 1, r0: 0, r1: 1 };
+
+    /* Clear zone: an ellipse around the heading block (canvas coordinates) where stars
+       fade to a whisper and bright stars get no halo or glint */
+    const zone = { cx: 0, cy: 0, rx: 0, ry: 0 };
+    const measureHeading = () => {
+      const hero = canvas.closest(".hero-dawn");
+      const content = hero?.querySelector(".hero-dawn__content");
+      const title = hero?.querySelector(".hero-dawn__title");
+      if (!content || !title) {
+        zone.rx = 0;
+        return;
+      }
+      const c = content.getBoundingClientRect();
+      const t = title.getBoundingClientRect();
+      const k = canvas.getBoundingClientRect();
+      zone.cx = t.left - k.left + t.width / 2;
+      zone.cy = c.top - k.top + c.height / 2;
+      zone.rx = Math.max(160, t.width * 0.66);
+      zone.ry = Math.max(120, c.height * 0.68);
+    };
+    const headingClear = (x: number, y: number) => {
+      if (!zone.rx) return 1;
+      const nx = (x - zone.cx) / zone.rx;
+      const ny = (y - zone.cy) / zone.ry;
+      return 0.12 + 0.88 * smoothstep(0.5, 1.4, nx * nx + ny * ny);
+    };
     let isVisible = true;
 
-    // Phones (and any coarse pointer): redraw the slow drift at 30fps instead of 60
+    // Phones (and any coarse pointer): redraw the slow rotation at 30fps instead of 60
     const lowPower = isCoarsePointer || window.innerWidth < 768;
     const FRAME_BUDGET_MS = lowPower ? 1000 / 30 - 2 : 0;
 
@@ -485,7 +501,9 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       canvas.style.height = `${height}px`;
 
       const targetCount = width < 640 ? 640 : width < 1024 ? 1150 : 1700;
-      stars = generateStars(targetCount, width, height);
+      sector = skySector(width, height, window.innerHeight);
+      stars = generateStars(targetCount, width, height, sector);
+      measureHeading();
     };
 
     const renderFrame = (timeSec: number, dtSec: number) => {
@@ -515,34 +533,55 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       const ignite = (normY: number) =>
         igniting ? smoothstep(igniteFront, igniteFront + 0.14, normY) : 1;
 
-      // 1. Background stars: all drift together with the shared sky motion (seamless horizontal wrap)
+      // Sky rotation this frame. Stars that have turned past the sector's far edge are
+      // drawn one sector-span back, re-entering off-screen on the other side.
+      const phi = reducedMotion ? 0 : (timeSec * SKY_SPIN) % sector.span;
+      const cosA = Math.cos(phi);
+      const sinA = Math.sin(phi);
+      const cosB = Math.cos(phi - sector.span);
+      const sinB = Math.sin(phi - sector.span);
+      const wrapAt = sector.theta0 + sector.span - phi;
+      const offX = sector.px + pointer.curX * SKY_POINTER_X;
+      const offY = sector.py + scrollLift * SKY_SCROLL + pointer.curY * SKY_POINTER_Y;
+      const dawnThreshold = 0.88 - p * 0.96;
+
+      // 1. Background stars: one rigid, slowly turning sky
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
+        const wrapped = s.theta >= wrapAt;
+        const c = wrapped ? cosB : cosA;
+        const sn = wrapped ? sinB : sinA;
+        const px = offX + s.dx * c - s.dy * sn;
+        if (px < -6 || px > width + 6) continue;
+        const py = offY + s.dx * sn + s.dy * c;
+        const curY = py / height;
 
-        const curX = reducedMotion ? s.x : wrapRange(s.x + timeSec * SKY_DRIFT, 0, 1);
-        const curY = s.y;
-
-        // Smooth edge feather at top & bottom boundaries so wrapped stars never pop
+        // Feather the top and bottom of the sky so nothing pops at the edges
         const edgeFade =
           smoothstep(Y_MIN, Y_MIN + 0.03, curY) * (1 - smoothstep(Y_MAX - 0.05, Y_MAX, curY));
-
-        const dawnThreshold = 0.88 - p * 0.96;
+        if (edgeFade <= 0.01) continue;
         const dawnVisibility = smoothstep(curY - 0.16, curY + 0.14, dawnThreshold);
-        if (dawnVisibility <= 0.01 || edgeFade <= 0.01) continue;
+        if (dawnVisibility <= 0.01) continue;
+        // Thicker air near the horizon dims the stars
+        const altitude = 0.22 + 0.78 * (1 - smoothstep(0.48, Y_MAX, curY));
 
         let twinkle = 1;
         if (!reducedMotion && s.twinkles) {
           const wave = Math.sin((timeSec * Math.PI * 2) / s.twinklePeriod + s.twinklePhase);
-          const pulse = Math.pow(Math.max(0, wave), 4);
-          twinkle = 1 - s.twinkleDepth * pulse;
+          twinkle = 1 - s.twinkleDepth * Math.pow(Math.max(0, wave), 4);
         }
 
-        const alpha = s.baseAlpha * twinkle * dawnVisibility * edgeFade * ignite(curY);
+        // Thin the sky behind the heading so it never competes with the text
+        const clear = headingClear(px, py);
+        const alpha =
+          s.baseAlpha * twinkle * dawnVisibility * edgeFade * altitude * clear * ignite(curY);
         if (alpha <= 0.015) continue;
 
-        // Same pointer/scroll offset as the constellations: one rigid sky
-        const px = curX * width + pointer.curX * SKY_POINTER_X;
-        const py = curY * height + scrollLift * SKY_SCROLL + pointer.curY * SKY_POINTER_Y;
+        if (s.glow && clear > 0.7) {
+          const glowR = s.r * 4.2;
+          ctx.globalAlpha = alpha * 0.42;
+          ctx.drawImage(getGlowSprite(s.color), px - glowR, py - glowR, glowR * 2, glowR * 2);
+        }
 
         ctx.globalAlpha = alpha;
         ctx.fillStyle = s.color;
@@ -550,12 +589,13 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
         ctx.arc(px, py, s.r, 0, Math.PI * 2);
         ctx.fill();
 
-        if (s.hasGlint && alpha > 0.42) {
+        if (s.hasGlint && clear > 0.9 && alpha > 0.42 && curY < 0.56) {
           drawFourPointGlint(ctx, px, py, s.glintSize, alpha, s.color);
         }
       }
 
-      // 2. Constellations ride the same sky motion as the background stars
+      // 2. Constellations turn rigidly with the sky. Their linking lines rest at near
+      //    invisible strength and only firm up a little when the pointer is near.
       const constellationFade = Math.max(0, 1 - p * 1.55);
       if (constellationFade > 0.01) {
         CONSTELLATIONS.forEach((constellation, idx) => {
@@ -563,7 +603,6 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
             return;
           }
 
-          // Compute centroid of this constellation so the entire pattern wraps seamlessly together
           let sumX = 0;
           let sumY = 0;
           for (const st of constellation.stars) {
@@ -573,43 +612,45 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           const baseCx = sumX / constellation.stars.length;
           const baseCy = sumY / constellation.stars.length;
 
-          // Wrap horizontally across [-0.14, 1.14] (span 1.28) so groups enter/exit cleanly off-screen
-          const wrappedCx = reducedMotion
-            ? baseCx
-            : wrapRange(baseCx + timeSec * SKY_DRIFT, -0.14, 1.28);
-          const deltaX = wrappedCx - baseCx;
-          const deltaY = 0;
+          // Rest positions relative to the pivot (phones spread three across the narrow sky)
+          const compactCx =
+            constellation.id === "cassiopeia" ? 0.2 : constellation.id === "ursa-major" ? 0.5 : 0.8;
+          let cx = 0;
+          let cy = 0;
+          const rest = constellation.stars.map((st) => {
+            let nx = st.x;
+            let ny = st.y;
+            if (isCompact) {
+              nx = compactCx + (st.x - baseCx) * 1.35;
+              ny = baseCy * 0.88 + 0.03 + (st.y - baseCy) * 0.9;
+            }
+            const rx = nx * width - sector.px;
+            const ry = ny * skySpanH - sector.py;
+            cx += rx;
+            cy += ry;
+            return { rx, ry };
+          });
+          cx /= rest.length;
+          cy /= rest.length;
 
-          // Fade softly as a constellation glides across off-screen wrap boundaries
+          // The group wraps as a whole, by its centre's angle
+          const g = Math.atan2(cy, cx) + phi >= sector.theta0 + sector.span ? phi - sector.span : phi;
+          const gc = Math.cos(g);
+          const gs = Math.sin(g);
+          const screenCx = (offX + cx * gc - cy * gs) / width;
+
           const wrapEdgeFade =
-            smoothstep(-0.12, 0.04, wrappedCx) * (1 - smoothstep(0.96, 1.12, wrappedCx));
+            smoothstep(-0.12, 0.04, screenCx) * (1 - smoothstep(0.96, 1.12, screenCx));
           const groupAlpha = constellationFade * wrapEdgeFade * ignite(baseCy);
           if (groupAlpha <= 0.01) return;
 
-          const pts = constellation.stars.map((st) => {
-            let nx = st.x + deltaX;
-            let ny = st.y + deltaY;
-            if (isCompact) {
-              const relX = st.x - baseCx;
-              const relY = st.y - baseCy;
-              const compactCx =
-                constellation.id === "cassiopeia"
-                  ? wrapRange(0.2 + timeSec * SKY_DRIFT, -0.16, 1.32)
-                  : constellation.id === "ursa-major"
-                    ? wrapRange(0.5 + timeSec * SKY_DRIFT, -0.16, 1.32)
-                    : wrapRange(0.8 + timeSec * SKY_DRIFT, -0.16, 1.32);
-              nx = compactCx + relX * 1.35;
-              ny = baseCy * 0.88 + 0.03 + relY * 0.9 + deltaY;
-            }
-
-            return {
-              x: nx * width + pointer.curX * SKY_POINTER_X,
-              y: ny * skySpanH + scrollLift * SKY_SCROLL + pointer.curY * SKY_POINTER_Y,
-              mag: st.mag,
-              tint: st.tint || "#f5f6ff",
-              glint: st.glint,
-            };
-          });
+          const pts = constellation.stars.map((st, k) => ({
+            x: offX + rest[k].rx * gc - rest[k].ry * gs,
+            y: offY + rest[k].rx * gs + rest[k].ry * gc,
+            mag: st.mag,
+            tint: st.tint || "#f5f6ff",
+            glint: st.glint,
+          }));
 
           let targetHover = 0;
           if (!isCoarsePointer && !reducedMotion && pointer.x >= 0) {
@@ -632,7 +673,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           ctx.save();
           ctx.globalAlpha = 1;
           ctx.lineWidth = 0.65;
-          ctx.strokeStyle = `rgba(226, 224, 255, ${(0.17 + boost * 0.18) * groupAlpha})`;
+          ctx.strokeStyle = `rgba(226, 224, 255, ${(0.045 + boost * 0.14) * groupAlpha})`;
           ctx.beginPath();
           for (const [aIdx, bIdx] of constellation.edges) {
             const a = pts[aIdx];
@@ -794,6 +835,8 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     if (reducedMotion) {
       window.addEventListener("scroll", onScrollReduced, { passive: true });
     }
+
+    document.fonts?.ready.then(measureHeading);
 
     startLoop();
 

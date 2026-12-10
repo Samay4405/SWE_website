@@ -42,8 +42,9 @@ const SIDE_DIM = 0.38;
 // Vertical center of the cards within the stage
 const CARD_CENTER = 0.44;
 
-// Cards are drawn 10% larger than their base size; gaps and tick marks keep the base size
-const CARD_SCALE = 1.1;
+// Cards are drawn 21% larger than their base size (10%, then another 10%); gaps and tick
+// marks keep the base size, so the timeline's spacing and motion are unchanged
+const CARD_SCALE = 1.21;
 
 // Gap ticks: refined, minimal lines positioned strictly between adjacent cards
 const GAP_TICKS = 5;
@@ -131,7 +132,7 @@ function TimelineEventCard({
           }}
         >
           {/* TOP: Image Header (Notion-style cover banner) */}
-          <div className="relative w-full h-[185px] sm:h-[198px] overflow-hidden bg-[#F2EFF7] dark:bg-surface-2 flex-shrink-0">
+          <div className="relative w-full h-[204px] sm:h-[218px] overflow-hidden bg-[#F2EFF7] dark:bg-surface-2 flex-shrink-0">
             <Image
               src={event.coverImage}
               alt={event.title}
@@ -148,7 +149,7 @@ function TimelineEventCard({
           </div>
 
           {/* BOTTOM: Clean Semi-transparent Content Area */}
-          <div className="relative flex flex-col justify-between p-4 sm:p-5 bg-transparent text-left min-h-[177px] sm:min-h-[195px]">
+          <div className="relative flex flex-col justify-between p-4 sm:p-5 bg-transparent text-left min-h-[195px] sm:min-h-[215px]">
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span
@@ -277,7 +278,7 @@ export function EventsCarousel() {
   }, []);
 
   // Base card width: 360px on desktop with responsive mobile/tablet bounds,
-  // drawn CARD_SCALE (10%) larger
+  // drawn CARD_SCALE (21%) larger
   const baseWidth = Math.min(
     360,
     stageWidth * (stageWidth < 640 ? 0.8 : stageWidth < 1024 ? 0.46 : 0.32),
@@ -628,7 +629,7 @@ export function EventsCarousel() {
               TOUCH_GESTURE_CLASS,
             )}
             style={{
-              height: "451px",
+              height: "496px",
             }}
           >
             {/* Small Connecting Tick Marks in gaps between adjacent cards */}

@@ -52,6 +52,35 @@ export function Hero() {
     observer.observe(section);
     document.addEventListener("visibilitychange", syncPaused);
 
+    // Pointer depth: every landscape layer shifts by its depth (Hero.css reads --hd-px and
+    // --hd-py, -1..1). Mouse only, and off for reduced motion.
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, last: 0 };
+    const stepPointer = (now: number) => {
+      const dt = Math.min(0.05, (now - (pointer.last || now)) / 1000);
+      pointer.last = now;
+      const k = 1 - Math.exp(-dt * 4);
+      pointer.x += (pointer.tx - pointer.x) * k;
+      pointer.y += (pointer.ty - pointer.y) * k;
+      const settled = Math.abs(pointer.tx - pointer.x) < 0.002 && Math.abs(pointer.ty - pointer.y) < 0.002;
+      if (settled) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+        pointer.last = 0;
+        stopFrameTask(stepPointer);
+      }
+      section.style.setProperty("--hd-px", pointer.x.toFixed(4));
+      section.style.setProperty("--hd-py", pointer.y.toFixed(4));
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !onScreen) return;
+      pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      startFrameTask(stepPointer);
+    };
+    const trackPointer = finePointer && !reducedMotion;
+    if (trackPointer) window.addEventListener("pointermove", onPointerMove, { passive: true });
+
     updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
@@ -59,6 +88,8 @@ export function Hero() {
     return () => {
       observer.disconnect();
       stopFrameTask(updateProgress);
+      stopFrameTask(stepPointer);
+      if (trackPointer) window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", syncPaused);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -75,6 +106,9 @@ export function Hero() {
       {/* Continuous Night-to-Sunrise atmospheric sky canvas */}
       <div className="hero-dawn__sky" aria-hidden="true" />
       <div className="hero-dawn__nebula" aria-hidden="true" />
+      {/* Faint Milky Way: a static band concentric with the sky's rotation centre, so it
+          never needs redrawing while the stars turn */}
+      <div className="hero-dawn__milkyway" aria-hidden="true" />
       <div className="hero-dawn__sunrise-veil" aria-hidden="true" />
       {/* Opening only: a twilight veil that lifts as the sky deepens into night */}
       <div className="hero-dawn__dusk-veil" aria-hidden="true" />
@@ -115,7 +149,7 @@ export function Hero() {
               {/* Invisible sizers preserve width so the centered line never shifts */}
               {ROTATING_WORDS.map((word) => (
                 <em key={word} className="hero-dawn__sizer">
-                  {word}|
+                  {word}
                 </em>
               ))}
               <em>
@@ -124,7 +158,8 @@ export function Hero() {
                   speed={90}
                   deleteSpeed={50}
                   waitTime={1600}
-                  cursorChar="|"
+                  cursorChar=""
+                  cursorClassName="hero-dawn__caret"
                 />
               </em>
             </span>

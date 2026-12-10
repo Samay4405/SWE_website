@@ -40,7 +40,14 @@ export function CylindricalTeamCarousel({
   // Responsive dimensions for card and cylinder:
   // - "default": Large hero scale (Core Team full width)
   // - "compact" and "heads": Shared dimensions for the two-column team sections
+  // - "heads": the same card height, slightly narrower with a tight gap. Its ring holds
+  //   far more cards than Core Team's, and the radius grows with (width + gap), so at the
+  //   compact spacing the neighbouring cards fell half outside the column. This brings
+  //   them fully into view (and the next ones fully out) without changing the rotation.
   const [cardDim, setCardDim] = useState(() => {
+    if (isHeads) {
+      return { width: 230, height: 370, gap: 6 };
+    }
     if (usesCompactDimensions) {
       return { width: 245, height: 370, gap: 24 };
     }
@@ -50,7 +57,15 @@ export function CylindricalTeamCarousel({
   useEffect(() => {
     const updateDimensions = () => {
       const w = window.innerWidth;
-      if (usesCompactDimensions) {
+      if (isHeads) {
+        if (w < 640) {
+          setCardDim({ width: 198, height: 330, gap: 6 });
+        } else if (w < 1024) {
+          setCardDim({ width: 212, height: 345, gap: 6 });
+        } else {
+          setCardDim({ width: 230, height: 370, gap: 6 });
+        }
+      } else if (usesCompactDimensions) {
         if (w < 640) {
           setCardDim({ width: 210, height: 330, gap: 18 });
         } else if (w < 1024) {
@@ -72,7 +87,7 @@ export function CylindricalTeamCarousel({
     updateDimensions();
     window.addEventListener("resize", updateDimensions, { passive: true });
     return () => window.removeEventListener("resize", updateDimensions);
-  }, [usesCompactDimensions]);
+  }, [isHeads, usesCompactDimensions]);
 
   const stepAngle = 360 / faceCount;
 

@@ -15,11 +15,8 @@ export const HERO_INTRO = {
   /** Hills settle up into place */
   landStart: 0.2,
   landDuration: 1.1,
-  /** Beam fades in, sweeps the sky, then settles */
+  /** Beam, lens glint and ground light fade in */
   beamStart: 0.7,
-  beamFadeIn: 0.35,
-  beamSweep: 1.0,
-  beamSettle: 0.7,
   /** Text, on one shared stagger */
   eyebrow: 0.85,
   title: 0.95,
