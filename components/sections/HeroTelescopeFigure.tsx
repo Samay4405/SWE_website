@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
+import { HERO_INTRO, secondsSinceFirstPaint } from "@/lib/heroTimeline";
 
 const VIEWBOX_W = 260;
 const VIEWBOX_H = 380;
@@ -17,15 +19,43 @@ const MIN_ANGLE_DEG = -66;
 const MAX_ANGLE_DEG = -10;
 const DEFAULT_ANGLE_DEG = -32;
 
-const MIN_BEAM_REACH = 320;
-const MAX_BEAM_REACH = 1850;
-const DEFAULT_BEAM_REACH = 980;
+/**
+ * Fixed beam length (SVG units from the pivot). Short enough that the beam fades out
+ * before it reaches the heading at any aim, and it never changes length.
+ */
+const BEAM_REACH = 280;
+const BEAM_OUTER_END = BEAM_REACH * 1.18;
+const BEAM_CORE_END = BEAM_REACH * 0.78;
 
-/** Opening flashlight sweep timing (seconds) */
-const INTRO_DELAY = 0.5;
-const INTRO_SWEEP = 1.8;
-const INTRO_SETTLE = 1.2;
+/** Static beam cones (in the telescope's rotating frame, so they never need updating) */
+function beamPoints(end: number, halfW: number, lensHalf: number) {
+  return `${LENS_X},-${lensHalf} ${end.toFixed(1)},-${halfW.toFixed(1)} ${end.toFixed(1)},${halfW.toFixed(1)} ${LENS_X},${lensHalf}`;
+}
+const BEAM_OUTER_POINTS = beamPoints(
+  BEAM_OUTER_END,
+  Math.max(46, (BEAM_OUTER_END - LENS_X) * 0.165),
+  6.2,
+);
+const BEAM_INNER_POINTS = beamPoints(BEAM_REACH, Math.max(24, (BEAM_REACH - LENS_X) * 0.095), 4.8);
+const BEAM_CORE_POINTS = beamPoints(
+  BEAM_CORE_END,
+  Math.max(10, (BEAM_CORE_END - LENS_X) * 0.044),
+  2.8,
+);
+
+/** Opening sweep: starts low, scans up, settles at rest (timings: lib/heroTimeline.ts) */
 const INTRO_START_ANGLE = -14;
+const INTRO_PEAK_ANGLE = -60;
+/** Hover replays use the same sweep after a short pause */
+const REPLAY_DELAY = 0.3;
+
+/** Ponytail sway: a light, slightly underdamped spring nudged by the beam's motion */
+const SWAY_STIFFNESS = 60;
+const SWAY_DAMPING = 9;
+const SWAY_GAIN = 0.9;
+const SWAY_MAX_DEG = 2.5;
+/** Ponytail pivot (the hair tie), in the head's local coordinates */
+const PONYTAIL_PIVOT = "94 48.6";
 /** After the sweep, rest briefly before handing control back to the cursor */
 const REST_HOLD_MS = 1100;
 const REPLAY_COOLDOWN_MS = 1500;
@@ -92,9 +122,7 @@ export function HeroTelescopeFigure() {
   const farArmRef = useRef<SVGPathElement | null>(null);
   const nearHandRef = useRef<SVGCircleElement | null>(null);
   const farHandRef = useRef<SVGCircleElement | null>(null);
-  const beamOuterRef = useRef<SVGPolygonElement | null>(null);
-  const beamInnerRef = useRef<SVGPolygonElement | null>(null);
-  const beamCoreRef = useRef<SVGPolygonElement | null>(null);
+  const ponytailRef = useRef<SVGGElement | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -105,67 +133,41 @@ export function HeroTelescopeFigure() {
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
     let currentAngle = INTRO_START_ANGLE;
-    let currentReach = MIN_BEAM_REACH;
     let pointerAngle = DEFAULT_ANGLE_DEG;
-    let pointerReach = DEFAULT_BEAM_REACH;
     let hasUserInteracted = false;
     let lastTouchTime = 0;
     let isVisible = true;
-    let rafId = 0;
+    let running = false;
     let wakeTimer = 0;
 
-    // Flashlight sweep state
+    // Ponytail spring state
+    let sway = 0;
+    let swayVel = 0;
+    let prevAngle = currentAngle;
+
+    // Sweep state. The opening runs on the shared timeline clock (seconds since first
+    // paint), so it lines up with the CSS parts of the opening even if this mounts late.
+    const mountClock = performance.now();
+    const introOffset = secondsSinceFirstPaint();
     let playing = !reducedMotion;
-    let introStart = performance.now();
+    let sweepStart: number = HERO_INTRO.beamStart; // seconds on the sweep clock below
+    let sweepClock = () => introOffset + (performance.now() - mountClock) / 1000;
     let introFrom = INTRO_START_ANGLE;
-    let introPeak = -60;
-    let introFromReach = MIN_BEAM_REACH;
+    let introPeak = INTRO_PEAK_ANGLE;
     let holdUntil = 0;
     let lastReplayEnd = 0;
     let pointerInsideFigure = false;
 
-    const applyGeometry = (deg: number, reachSvg: number) => {
+    const applyGeometry = (deg: number) => {
       const clampedAngle = clamp(deg, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
-      const clampedReach = clamp(reachSvg, MIN_BEAM_REACH, MAX_BEAM_REACH);
       const rad = (clampedAngle * Math.PI) / 180;
       const cosA = Math.cos(rad);
       const sinA = Math.sin(rad);
 
-      if (telescopeGroupRef.current) {
-        telescopeGroupRef.current.setAttribute(
-          "transform",
-          `translate(${PIVOT_X} ${PIVOT_Y}) rotate(${clampedAngle.toFixed(2)})`,
-        );
-      }
-
-      // Dynamically size the volumetric beam cones so the beam endpoint smoothly
-      // reaches the cursor position while preserving natural optical divergence & fade
-      const innerEnd = clampedReach;
-      const outerEnd = Math.min(MAX_BEAM_REACH * 1.18, clampedReach * 1.18);
-      const coreEnd = Math.max(220, clampedReach * 0.78);
-
-      const outerHalfW = Math.max(46, (outerEnd - LENS_X) * 0.165);
-      const innerHalfW = Math.max(24, (innerEnd - LENS_X) * 0.095);
-      const coreHalfW = Math.max(10, (coreEnd - LENS_X) * 0.044);
-
-      if (beamOuterRef.current) {
-        beamOuterRef.current.setAttribute(
-          "points",
-          `${LENS_X},-6.2 ${outerEnd.toFixed(1)},-${outerHalfW.toFixed(1)} ${outerEnd.toFixed(1)},${outerHalfW.toFixed(1)} ${LENS_X},6.2`,
-        );
-      }
-      if (beamInnerRef.current) {
-        beamInnerRef.current.setAttribute(
-          "points",
-          `${LENS_X},-4.8 ${innerEnd.toFixed(1)},-${innerHalfW.toFixed(1)} ${innerEnd.toFixed(1)},${innerHalfW.toFixed(1)} ${LENS_X},4.8`,
-        );
-      }
-      if (beamCoreRef.current) {
-        beamCoreRef.current.setAttribute(
-          "points",
-          `${LENS_X},-2.8 ${coreEnd.toFixed(1)},-${coreHalfW.toFixed(1)} ${coreEnd.toFixed(1)},${coreHalfW.toFixed(1)} ${LENS_X},2.8`,
-        );
-      }
+      telescopeGroupRef.current?.setAttribute(
+        "transform",
+        `translate(${PIVOT_X} ${PIVOT_Y}) rotate(${clampedAngle.toFixed(2)})`,
+      );
 
       // Subtle coupled head nod so her eye remains naturally aligned with the eyepiece
       if (headGroupRef.current) {
@@ -178,15 +180,10 @@ export function HeroTelescopeFigure() {
       const saddleDrop = 4.5;
       const sx = PIVOT_X + saddleDist * cosA - saddleDrop * sinA;
       const sy = PIVOT_Y + saddleDist * sinA + saddleDrop * cosA;
-
-      if (mountStrutRef.current) {
-        mountStrutRef.current.setAttribute("x2", sx.toFixed(1));
-        mountStrutRef.current.setAttribute("y2", sy.toFixed(1));
-      }
-      if (mountCradleRef.current) {
-        mountCradleRef.current.setAttribute("cx", sx.toFixed(1));
-        mountCradleRef.current.setAttribute("cy", sy.toFixed(1));
-      }
+      mountStrutRef.current?.setAttribute("x2", sx.toFixed(1));
+      mountStrutRef.current?.setAttribute("y2", sy.toFixed(1));
+      mountCradleRef.current?.setAttribute("cx", sx.toFixed(1));
+      mountCradleRef.current?.setAttribute("cy", sy.toFixed(1));
 
       // Both hands stay on the barrel: near hand by her face, far hand further along it
       const poseArm = (
@@ -203,63 +200,40 @@ export function HeroTelescopeFigure() {
       poseArm(NEAR_ARM, nearArmRef.current, nearHandRef.current);
 
       container.dataset.telescopeAngle = clampedAngle.toFixed(1);
-      container.dataset.beamReach = clampedReach.toFixed(0);
     };
 
-    /** Exact screen-space telescope pivot & uniform scale for preserveAspectRatio="xMidYMax meet" */
-    const getOriginMetrics = () => {
+    /** Exact screen-space telescope pivot for preserveAspectRatio="xMidYMax meet" */
+    const getOrigin = () => {
       const rect = svg.getBoundingClientRect();
       const scale = Math.max(0.001, Math.min(rect.width / VIEWBOX_W, rect.height / VIEWBOX_H));
       const svgLeft = rect.left + (rect.width - VIEWBOX_W * scale) / 2;
       const svgTop = rect.top + (rect.height - VIEWBOX_H * scale);
-      return {
-        originX: svgLeft + PIVOT_X * scale,
-        originY: svgTop + PIVOT_Y * scale,
-        scale,
-      };
+      return { x: svgLeft + PIVOT_X * scale, y: svgTop + PIVOT_Y * scale };
     };
 
     /**
-     * Aim from the telescope's real screen origin toward a screen point:
-     * - Enforces strict forward-only single-axis rotation limits [-66°, -10°].
-     * - Never rotates behind the girl (clamps at -66° whenever the point is behind her).
-     * - Sizes the beam so its endpoint reaches the point, plus a soft fade margin.
+     * Aim toward a screen point, within strict forward-only limits [-66°, -10°]:
+     * never rotates behind her, and stays above the horizon when the point is low.
      */
-    const computeAim = (clientX: number, clientY: number, reachMargin = 120) => {
-      const { originX, originY, scale } = getOriginMetrics();
-      const dx = clientX - originX;
-      const dy = clientY - originY;
-
-      if (dx <= 0) {
-        const skyDistSvg = Math.hypot(0, Math.min(dy, -180)) / scale;
-        return { angle: MIN_ANGLE_DEG, reach: clamp(skyDistSvg + 140, 560, 1150) };
-      }
-
-      // Below the horizon line, keep elevation safely in the sky so horizontal sweeping stays smooth
+    const computeAngle = (clientX: number, clientY: number) => {
+      const origin = getOrigin();
+      const dx = clientX - origin.x;
+      const dy = clientY - origin.y;
+      if (dx <= 0) return MIN_ANGLE_DEG;
       const minSkyRise = Math.max(85, window.innerHeight * 0.14);
       const effectiveDy = dy < -40 ? dy : -minSkyRise;
-
-      const rawDeg = (Math.atan2(effectiveDy, dx) * 180) / Math.PI;
-      const angle = clamp(rawDeg, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
-
-      // Project the point onto the clamped beam ray so the beam ends where the point is
-      const rad = (angle * Math.PI) / 180;
-      const projDistPx = dx * Math.cos(rad) + effectiveDy * Math.sin(rad);
-      return {
-        angle,
-        reach: clamp(projDistPx / scale + reachMargin, MIN_BEAM_REACH, MAX_BEAM_REACH),
-      };
+      return clamp((Math.atan2(effectiveDy, dx) * 180) / Math.PI, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
     };
 
-    const startReplay = (now: number) => {
+    const startReplay = () => {
       playing = true;
-      introStart = now;
+      const replayClockStart = performance.now();
+      sweepClock = () => (performance.now() - replayClockStart) / 1000;
+      sweepStart = REPLAY_DELAY;
       introFrom = currentAngle;
-      introFromReach = currentReach;
       // Always cross a visible stretch of sky: scan low if we're high, high if we're low
-      introPeak = currentAngle < -40 ? -14 : -60;
-      if (!isVisible || document.hidden) return;
-      startLoop();
+      introPeak = currentAngle < -40 ? INTRO_START_ANGLE : INTRO_PEAK_ANGLE;
+      wake();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -268,175 +242,152 @@ export function HeroTelescopeFigure() {
       if (e.pointerType === "touch") {
         lastTouchTime = now;
       } else {
-        // Desktop: hovering the stargazer replays the flashlight sweep once (edge-triggered)
+        // Desktop: hovering the stargazer replays the sweep once (edge-triggered)
         const r = container.getBoundingClientRect();
         const inside =
           e.clientX >= r.left - 12 &&
           e.clientX <= r.right + 12 &&
           e.clientY >= r.top - 12 &&
           e.clientY <= r.bottom + 12;
-        if (
-          inside &&
-          !pointerInsideFigure &&
-          !playing &&
-          now - lastReplayEnd > REPLAY_COOLDOWN_MS
-        ) {
-          startReplay(now);
+        if (inside && !pointerInsideFigure && !playing && now - lastReplayEnd > 1500) {
+          startReplay();
         }
         pointerInsideFigure = inside;
       }
       hasUserInteracted = true;
-      const aim = computeAim(e.clientX, e.clientY);
-      pointerAngle = aim.angle;
-      pointerReach = aim.reach;
+      pointerAngle = computeAngle(e.clientX, e.clientY);
+      wake();
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (reducedMotion) return;
-      if (e.pointerType === "touch") {
-        lastTouchTime = performance.now();
-        hasUserInteracted = true;
-        const aim = computeAim(e.clientX, e.clientY);
-        pointerAngle = aim.angle;
-        pointerReach = aim.reach;
-      }
+      if (reducedMotion || e.pointerType !== "touch") return;
+      lastTouchTime = performance.now();
+      hasUserInteracted = true;
+      pointerAngle = computeAngle(e.clientX, e.clientY);
+      wake();
     };
 
     if (reducedMotion) {
-      // No sweep: rest at the default sky angle
-      applyGeometry(DEFAULT_ANGLE_DEG, DEFAULT_BEAM_REACH);
+      // No sweep, no sway: rest at the default sky angle
+      applyGeometry(DEFAULT_ANGLE_DEG);
       return;
     }
 
-    applyGeometry(currentAngle, currentReach);
+    applyGeometry(currentAngle);
 
     let lastTime = performance.now();
 
     /** Scripted sweep across the sky → settle at rest. Returns true while still playing. */
-    const stepIntro = (now: number) => {
-      const t = (now - introStart) / 1000 - INTRO_DELAY;
+    const stepSweep = (now: number) => {
+      const t = sweepClock() - sweepStart;
       if (t < 0) {
         currentAngle = introFrom;
-        currentReach = introFromReach;
         return true;
       }
-      if (t < INTRO_SWEEP) {
-        const e = easeInOutSine(t / INTRO_SWEEP);
-        currentAngle = lerp(introFrom, introPeak, e);
-        currentReach = lerp(introFromReach, 1250, e);
+      if (t < HERO_INTRO.beamSweep) {
+        currentAngle = lerp(introFrom, introPeak, easeInOutSine(t / HERO_INTRO.beamSweep));
         return true;
       }
-      if (t < INTRO_SWEEP + INTRO_SETTLE) {
-        const e = easeInOutCubic((t - INTRO_SWEEP) / INTRO_SETTLE);
-        currentAngle = lerp(introPeak, DEFAULT_ANGLE_DEG, e);
-        currentReach = lerp(1250, DEFAULT_BEAM_REACH, e);
+      const settleT = t - HERO_INTRO.beamSweep;
+      if (settleT < HERO_INTRO.beamSettle) {
+        currentAngle = lerp(
+          introPeak,
+          DEFAULT_ANGLE_DEG,
+          easeInOutCubic(settleT / HERO_INTRO.beamSettle),
+        );
         return true;
       }
-
       currentAngle = DEFAULT_ANGLE_DEG;
-      currentReach = DEFAULT_BEAM_REACH;
-      holdUntil = now + REST_HOLD_MS;
+      holdUntil = now + 1100; // rest briefly before handing control to the cursor
       lastReplayEnd = now;
       return false;
     };
 
     const tick = (now: number) => {
-      if (!isVisible) return;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.max(0.001, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
+      let settledAim = false;
       if (playing) {
-        playing = stepIntro(now);
-        applyGeometry(currentAngle, currentReach);
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
+        playing = stepSweep(now);
+      } else {
+        // After the sweep the beam rests at its default angle; it follows the pointer once
+        // the visitor moves it, and touch devices drift back to rest after 5s idle.
+        const followPointer =
+          hasUserInteracted && now > holdUntil && !(isCoarsePointer && now - lastTouchTime > 5000);
+        const targetAngle = followPointer ? pointerAngle : DEFAULT_ANGLE_DEG;
+        currentAngle += (targetAngle - currentAngle) * (1 - Math.exp(-dt * 8.2));
+        settledAim = Math.abs(targetAngle - currentAngle) < 0.02;
+        if (settledAim) currentAngle = targetAngle;
 
-      // After the sweep the beam rests at its default angle; it follows the pointer once the
-      // visitor moves it, and touch devices drift back to rest after 5s idle.
-      const followPointer =
-        hasUserInteracted && now > holdUntil && !(isCoarsePointer && now - lastTouchTime > 5000);
-      const targetAngle = followPointer ? pointerAngle : DEFAULT_ANGLE_DEG;
-      const targetReach = followPointer ? pointerReach : DEFAULT_BEAM_REACH;
-
-      // Soft exponential damping for fluid, natural optical motion
-      const ease = 1 - Math.exp(-dt * 8.2);
-      currentAngle += (targetAngle - currentAngle) * ease;
-      currentReach += (targetReach - currentReach) * ease;
-      applyGeometry(currentAngle, currentReach);
-
-      // Resting on target with nothing to follow: stop the loop until input arrives
-      const settled =
-        Math.abs(targetAngle - currentAngle) < 0.02 && Math.abs(targetReach - currentReach) < 0.5;
-      if (settled) {
-        rafId = 0;
-        // Wake again when the target is due to switch (hold ends / touch idle timeout)
-        let wakeAt = 0;
-        if (hasUserInteracted && now < holdUntil) wakeAt = holdUntil;
-        else if (followPointer && isCoarsePointer) wakeAt = lastTouchTime + 5000;
-        if (wakeAt) {
-          window.clearTimeout(wakeTimer);
-          wakeTimer = window.setTimeout(wake, wakeAt - now + 20);
+        // Schedule a wake-up when the target is due to switch (hold ends / touch idle)
+        if (settledAim) {
+          let wakeAt = 0;
+          if (hasUserInteracted && now < holdUntil) wakeAt = holdUntil;
+          else if (followPointer && isCoarsePointer) wakeAt = lastTouchTime + 5000;
+          if (wakeAt) {
+            window.clearTimeout(wakeTimer);
+            wakeTimer = window.setTimeout(wake, wakeAt - now + 20);
+          }
         }
-        return;
       }
-      rafId = window.requestAnimationFrame(tick);
+
+      applyGeometry(currentAngle);
+
+      // Ponytail: swings gently against the telescope's motion, then settles
+      const angularVel = (currentAngle - prevAngle) / dt;
+      prevAngle = currentAngle;
+      const accel = -SWAY_STIFFNESS * sway - SWAY_DAMPING * swayVel - SWAY_GAIN * angularVel;
+      swayVel += accel * dt;
+      sway = clamp(sway + swayVel * dt, -SWAY_MAX_DEG, SWAY_MAX_DEG);
+      const swaySettled = Math.abs(sway) < 0.01 && Math.abs(swayVel) < 0.05;
+      if (swaySettled) {
+        sway = 0;
+        swayVel = 0;
+      }
+      ponytailRef.current?.setAttribute(
+        "transform",
+        `rotate(${sway.toFixed(3)} ${PONYTAIL_PIVOT})`,
+      );
+
+      // Nothing moving: release the shared frame loop until input arrives
+      if (!playing && settledAim && swaySettled) {
+        running = false;
+        stopFrameTask(tick);
+      }
     };
 
-    function startLoop() {
-      window.cancelAnimationFrame(rafId);
-      if (isVisible && !document.hidden) {
-        lastTime = performance.now();
-        rafId = window.requestAnimationFrame(tick);
-      }
+    function wake() {
+      if (running || !isVisible) return;
+      running = true;
+      lastTime = performance.now();
+      startFrameTask(tick);
     }
-
-    const wake = () => {
-      if (!rafId) startLoop();
-    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible) startLoop();
+        if (isVisible) wake();
         else {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
+          running = false;
+          stopFrameTask(tick);
         }
       },
       { rootMargin: "120px 0px" },
     );
     observer.observe(container);
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else startLoop();
-    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
 
-    const onMove = (e: PointerEvent) => {
-      onPointerMove(e);
-      wake();
-    };
-    const onDown = (e: PointerEvent) => {
-      onPointerDown(e);
-      wake();
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    document.addEventListener("visibilitychange", onVisibility);
-
-    startLoop();
+    wake();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopFrameTask(tick);
       window.clearTimeout(wakeTimer);
       observer.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
@@ -445,7 +396,7 @@ export function HeroTelescopeFigure() {
       ref={containerRef}
       className="hero-dawn__figure"
       data-telescope-angle={DEFAULT_ANGLE_DEG}
-      data-beam-reach={DEFAULT_BEAM_REACH}
+      data-beam-reach={BEAM_REACH}
     >
       <svg
         ref={svgRef}
@@ -470,7 +421,7 @@ export function HeroTelescopeFigure() {
             <stop offset="100%" stopColor="#b8acef" stopOpacity="0" />
           </linearGradient>
 
-          {/* Focused inner volumetric light cone reaching the cursor */}
+          {/* Focused inner volumetric light cone */}
           <linearGradient id="beamInnerGrad" x1="0%" y1="50%" x2="100%" y2="50%">
             <stop offset="0%" stopColor="#fffaf2" stopOpacity="0.46" />
             <stop offset="22%" stopColor="#f8eaff" stopOpacity="0.28" />
@@ -513,20 +464,17 @@ export function HeroTelescopeFigure() {
           {/* Volumetric light beam projecting directly from objective lens opening (x = 83) */}
           <g className="hero-dawn__beam">
             <polygon
-              ref={beamOuterRef}
-              points="83,-6.2 1156,-177 1156,177 83,6.2"
+              points={BEAM_OUTER_POINTS}
               fill="url(#beamOuterGrad)"
               filter="url(#beamSoftBlur)"
             />
             <polygon
-              ref={beamInnerRef}
-              points="83,-4.8 980,-85 980,85 83,4.8"
+              points={BEAM_INNER_POINTS}
               fill="url(#beamInnerGrad)"
               filter="url(#beamCoreBlur)"
             />
             <polygon
-              ref={beamCoreRef}
-              points="83,-2.8 764,-30 764,30 83,2.8"
+              points={BEAM_CORE_POINTS}
               fill="url(#beamCoreGrad)"
               filter="url(#beamCoreBlur)"
             />
@@ -596,9 +544,11 @@ export function HeroTelescopeFigure() {
 
           <g ref={headGroupRef}>
             <g transform="translate(122.4 57) scale(1.14) translate(-122.4 -57)">
-              {/* High, wavy ponytail falling down her back */}
-              <path d="M96 46.5 C 88 41.5, 79.5 45.5, 76.5 54 C 73 62.5, 75.5 70, 72.5 78 C 69.5 86, 73.5 94, 70.5 102 C 68.8 107, 71.2 112, 75.5 113.5 C 72.6 106.5, 77.4 100.5, 78.4 94 C 79.8 86, 79.4 78, 82.4 71 C 84.6 64, 86.8 56.5, 93.4 52.5 Z" />
-              <circle cx="94" cy="48.6" r="3.2" />
+              {/* High, wavy ponytail falling down her back; sways gently from the tie */}
+              <g ref={ponytailRef}>
+                <path d="M96 46.5 C 88 41.5, 79.5 45.5, 76.5 54 C 73 62.5, 75.5 70, 72.5 78 C 69.5 86, 73.5 94, 70.5 102 C 68.8 107, 71.2 112, 75.5 113.5 C 72.6 106.5, 77.4 100.5, 78.4 94 C 79.8 86, 79.4 78, 82.4 71 C 84.6 64, 86.8 56.5, 93.4 52.5 Z" />
+                <circle cx="94" cy="48.6" r="3.2" />
+              </g>
               {/* Profile with her eye to the eyepiece */}
               <path d="M99 43 C 109 40.5, 118.5 44.5, 121 52 C 121.6 54, 121.8 55.5, 122.4 57 L 124.6 60.6 C 124.8 61.6, 124 62.2, 122.8 62.4 L 123 64.2 C 122.4 65, 122.6 65.8, 122 66.6 C 121.6 68.6, 119.6 70.6, 116.4 71.2 C 114.6 71.6, 113.2 72.6, 112.8 74.4 L 113.6 84 L 102.4 84 L 103.4 75.6 C 96 74, 90.4 68.6, 89.8 61 C 89.2 51.6, 92.6 45.2, 99 43 Z" />
             </g>

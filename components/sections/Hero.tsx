@@ -5,11 +5,16 @@ import Link from "next/link";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { cormorantGaramond } from "@/lib/fonts";
 import { scrollToSection } from "@/lib/scrollToSection";
+import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
+import { heroIntroCssVars } from "@/lib/heroTimeline";
 import { HeroNightSky } from "./HeroNightSky";
 import { HeroHorizonScene } from "./HeroHorizonScene";
 import "./Hero.css";
 
 const ROTATING_WORDS = ["lead", "collaborate", "network", "innovate", "build", "inspire"];
+
+/* Opening timeline (lib/heroTimeline.ts) exposed to the CSS as --hd-t-* custom properties */
+const INTRO_STYLE = heroIntroCssVars() as React.CSSProperties;
 
 export function Hero() {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -20,10 +25,9 @@ export function Hero() {
     if (!section) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let rafId = 0;
 
     const updateProgress = () => {
-      rafId = 0;
+      stopFrameTask(updateProgress);
       const rect = section.getBoundingClientRect();
       // Progress 0 at top of page -> 1 as hero scrolls smoothly into the white sections below
       const travel = Math.max(1, rect.height * 0.78);
@@ -34,18 +38,19 @@ export function Hero() {
       section.toggleAttribute("data-scrolled", p > 0.12);
     };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
-    };
+    // Measured on the shared hero frame loop (at most once per frame)
+    const onScroll = () => startFrameTask(updateProgress);
 
-    // Pause the CSS loops (wave drift, scroll cue) while the hero is off-screen,
-    // matching the star canvas, which already stops its own loop
+    // Pause the CSS loops (wave drift, scroll cue) while the hero is off-screen or the
+    // tab is hidden, matching the canvas and telescope, which stop their own frames
+    let onScreen = true;
+    const syncPaused = () => section.toggleAttribute("data-offscreen", !onScreen || document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
-      section.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      onScreen = entry.isIntersecting;
+      syncPaused();
     });
     observer.observe(section);
+    document.addEventListener("visibilitychange", syncPaused);
 
     updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -53,7 +58,8 @@ export function Hero() {
 
     return () => {
       observer.disconnect();
-      window.cancelAnimationFrame(rafId);
+      stopFrameTask(updateProgress);
+      document.removeEventListener("visibilitychange", syncPaused);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -64,11 +70,14 @@ export function Hero() {
       ref={heroRef}
       className={`hero-dawn ${cormorantGaramond.variable}`}
       aria-labelledby="hero-title"
+      style={INTRO_STYLE}
     >
       {/* Continuous Night-to-Sunrise atmospheric sky canvas */}
       <div className="hero-dawn__sky" aria-hidden="true" />
       <div className="hero-dawn__nebula" aria-hidden="true" />
       <div className="hero-dawn__sunrise-veil" aria-hidden="true" />
+      {/* Opening only: a twilight veil that lifts as the sky deepens into night */}
+      <div className="hero-dawn__dusk-veil" aria-hidden="true" />
       <div className="hero-dawn__grain" aria-hidden="true" />
 
       {/* High-DPI starfield, authentic constellations & occasional shooting stars */}
@@ -80,7 +89,7 @@ export function Hero() {
       {/* First-viewport framed stage: expansive sky above, editorial typography anchored bottom-centre */}
       <div className="hero-dawn__stage">
         <div className="hero-dawn__content">
-          <p className="hero-dawn__eyebrow hero-dawn__in" style={{ animationDelay: "0.08s" }}>
+          <p className="hero-dawn__eyebrow hero-dawn__in hero-dawn__in--eyebrow">
             <span aria-hidden="true" className="hero-dawn__rule" />
             Student Chapter
             <span aria-hidden="true" className="hero-dawn__rule" />
@@ -93,13 +102,13 @@ export function Hero() {
             <span className="hero-dawn__line">Engineers</span>
           </h1>
 
-          <p className="hero-dawn__place hero-dawn__in" style={{ animationDelay: "0.3s" }}>
+          <p className="hero-dawn__place hero-dawn__in hero-dawn__in--place">
             <span aria-hidden="true" className="hero-dawn__place-dash" />
             MIT-WPU · Pune
             <span aria-hidden="true" className="hero-dawn__place-dash" />
           </p>
 
-          <p className="hero-dawn__tagline hero-dawn__in" style={{ animationDelay: "0.42s" }}>
+          <p className="hero-dawn__tagline hero-dawn__in hero-dawn__in--tagline">
             We&rsquo;re here to{" "}
             <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
             <span className="hero-dawn__words" aria-hidden="true">
@@ -121,7 +130,7 @@ export function Hero() {
             </span>
           </p>
 
-          <div className="hero-dawn__cta hero-dawn__in" style={{ animationDelay: "0.54s" }}>
+          <div className="hero-dawn__cta hero-dawn__in hero-dawn__in--cta">
             <Link href="/contact" className="hero-dawn__btn">
               Join the Community
             </Link>

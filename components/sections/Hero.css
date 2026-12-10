@@ -12,6 +12,8 @@
   --hd-serif: var(--font-accent), "Instrument Serif", Georgia, serif;
   --hd-sans: var(--font-body), system-ui, sans-serif;
   --hd-brand-yellow: #dcc554;
+  /* One easing family for the whole opening (timings: lib/heroTimeline.ts) */
+  --hd-ease-intro: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
   isolation: isolate;
@@ -93,6 +95,35 @@
 }
 
 /* Ultra-fine atmospheric film grain prevents 8-bit gradient banding */
+/* Opening: a twilight veil that lifts so the sky visibly deepens into night.
+   Hidden at rest (opacity 0), so reduced-motion users simply never see it. */
+.hero-dawn__dusk-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(78, 66, 132, 0.55) 0%,
+    rgba(122, 88, 146, 0.34) 45%,
+    rgba(122, 88, 146, 0) 85%
+  );
+  opacity: 0;
+  visibility: hidden;
+  animation: hd-veil-lift var(--hd-t-sky-duration, 1.4s) var(--hd-ease-intro) var(--hd-t-sky-start, 0s) both;
+}
+
+@keyframes hd-veil-lift {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .hero-dawn__grain {
   position: absolute;
   inset: 0;
@@ -273,6 +304,17 @@
   overflow: visible;
   opacity: max(0, calc(1 - var(--scroll-p) * 1.3));
   will-change: opacity;
+  /* Opening: the hills settle up a few pixels into place */
+  animation: hd-land-settle var(--hd-t-land-duration, 1.1s) var(--hd-ease-intro) var(--hd-t-land-start, 0.2s) both;
+}
+
+@keyframes hd-land-settle {
+  from {
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* Layered atmospheric mountain ridges with smooth scroll parallax & dawn dissolve */
@@ -339,6 +381,14 @@
 
 .hero-dawn__beam {
   mix-blend-mode: screen;
+  /* Opening: hidden from first paint, fades in as the sweep begins */
+  animation: hd-beam-in var(--hd-t-beam-fade-in, 0.35s) var(--hd-ease-intro) var(--hd-t-beam-start, 0.7s) both;
+}
+
+@keyframes hd-beam-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ── First-Viewport Framed Stage & Bottom-Centre Editorial Content ── */
@@ -426,7 +476,7 @@
   text-transform: uppercase;
   color: #ffffff;
   text-shadow: 0 2px 26px rgba(10, 12, 34, 0.42);
-  animation: hd-title-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+  animation: hd-title-in 1.6s var(--hd-ease-intro) var(--hd-t-title, 0.95s) both;
 }
 
 .hero-dawn__line {
@@ -646,6 +696,8 @@
   transform: translateX(-50%);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.26));
   opacity: max(0, calc(1 - var(--scroll-p) * 9));
+  /* Opening: the hairline draws down last, once everything else has settled */
+  animation: hd-cue-in 0.8s var(--hd-ease-intro) var(--hd-t-cue, 2.4s) both;
 }
 
 .hero-dawn__cue::after {
@@ -657,7 +709,7 @@
   height: 45%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff);
   transform: translateY(-110%);
-  animation: hd-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) 1.6s infinite;
+  animation: hd-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) var(--hd-t-cue, 2.4s) infinite;
 }
 
 /* Off-screen: freeze the looping wave drift, wave bob and cue so they cost nothing */
@@ -665,6 +717,15 @@
 .hero-dawn[data-offscreen] .hero-dawn__wave-track,
 .hero-dawn[data-offscreen] .hero-dawn__cue::after {
   animation-play-state: paused;
+}
+
+@keyframes hd-cue-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .hero-dawn[data-scrolled] .hero-dawn__cue {
@@ -704,7 +765,24 @@
 .hero-dawn__in {
   opacity: 0;
   transform: translateY(14px);
-  animation: hd-rise 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: hd-rise 0.95s var(--hd-ease-intro) both;
+}
+
+/* Shared stagger from the opening timeline */
+.hero-dawn__in--eyebrow {
+  animation-delay: var(--hd-t-eyebrow, 0.85s);
+}
+
+.hero-dawn__in--place {
+  animation-delay: var(--hd-t-place, 1.2s);
+}
+
+.hero-dawn__in--tagline {
+  animation-delay: var(--hd-t-tagline, 1.35s);
+}
+
+.hero-dawn__in--cta {
+  animation-delay: var(--hd-t-cta, 1.5s);
 }
 
 @keyframes hd-rise {

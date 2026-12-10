@@ -70,6 +70,12 @@ export function HeroHorizonScene() {
       <div className="hero-dawn__ridge-layer hero-dawn__ridge-layer--mid">
         <svg viewBox="0 0 1600 380" preserveAspectRatio="none">
           <defs>
+            {/* Warm lamplight spilling from the observatory's open slit */}
+            <radialGradient id="domeLampGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffcf7a" stopOpacity="0.42" />
+              <stop offset="45%" stopColor="#f3a96a" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#f3a96a" stopOpacity="0" />
+            </radialGradient>
             <linearGradient id="midRidgeFill" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#3b2b57" stopOpacity="1" />
               <stop offset="88%" stopColor="#2e2249" stopOpacity="1" />
@@ -80,12 +86,16 @@ export function HeroHorizonScene() {
             d="M0 198 C 145 154, 285 138, 430 176 C 565 212, 705 224, 865 204 C 1025 184, 1145 142, 1288 126 C 1392 114, 1495 138, 1600 122 L 1600 380 L 0 380 Z"
             fill="url(#midRidgeFill)"
           />
+          {/* Distant observatory: someone else is up stargazing too */}
+          <ellipse cx="1332" cy="118" rx="22" ry="15" fill="url(#domeLampGlow)" />
           <g fill="#241a40">
             <path d="M1320 123 a12 11 0 0 1 24 0 Z" />
             <rect x="1317" y="122" width="30" height="7" rx="1" />
             <rect x="1352" y="108" width="1.8" height="20" />
             <circle cx="1352.9" cy="107.5" r="1.4" fill="#f7d5c6" opacity="0.55" />
           </g>
+          {/* The lit slit in the dome */}
+          <path d="M1330.7 112.6 L1333.3 112.6 L1333.6 122.6 L1330.4 122.6 Z" fill="#ffd58c" opacity="0.92" />
         </svg>
       </div>
 

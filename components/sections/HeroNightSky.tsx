@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
+import { HERO_INTRO, secondsSinceFirstPaint } from "@/lib/heroTimeline";
 
 interface HeroNightSkyProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -12,8 +14,6 @@ interface Star {
   r: number; // radius in CSS px
   baseAlpha: number;
   layer: 0 | 1 | 2;
-  vx: number; // individual horizontal velocity (normalized sky widths / sec)
-  vy: number; // individual subtle vertical velocity (normalized sky heights / sec)
   twinkles: boolean;
   twinklePeriod: number;
   twinklePhase: number;
@@ -21,7 +21,6 @@ interface Star {
   color: string;
   hasGlint: boolean;
   glintSize: number;
-  depth: number;
 }
 
 interface ConstellationStar {
@@ -34,8 +33,6 @@ interface ConstellationStar {
 
 interface ConstellationDef {
   id: string;
-  vx: number; // continuous slow horizontal drift (screen widths / sec)
-  vy: number; // subtle vertical drift
   stars: ConstellationStar[];
   edges: [number, number][];
 }
@@ -62,7 +59,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 function wrapRange(v: number, min: number, span: number): number {
-  const m = ((v - min) % span + span) % span;
+  const m = (((v - min) % span) + span) % span;
   return min + m;
 }
 
@@ -73,8 +70,6 @@ function wrapRange(v: number, min: number, span: number): number {
 const CONSTELLATIONS: ConstellationDef[] = [
   {
     id: "cassiopeia",
-    vx: -0.0021,
-    vy: -0.00022,
     stars: [
       { x: 0.085, y: 0.145, mag: 1.05 },
       { x: 0.125, y: 0.195, mag: 1.25, tint: "#fff4df" },
@@ -91,8 +86,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
   },
   {
     id: "ursa-major",
-    vx: -0.0024,
-    vy: 0.00018,
     stars: [
       { x: 0.305, y: 0.155, mag: 1.05 },
       { x: 0.348, y: 0.132, mag: 1.15 },
@@ -114,8 +107,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
   },
   {
     id: "cygnus",
-    vx: -0.0019,
-    vy: -0.00016,
     stars: [
       { x: 0.612, y: 0.105, mag: 1.32, glint: true, tint: "#e3eeff" },
       { x: 0.628, y: 0.165, mag: 1.1 },
@@ -132,8 +123,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
   },
   {
     id: "orion",
-    vx: -0.0026,
-    vy: 0.00014,
     stars: [
       { x: 0.805, y: 0.178, mag: 1.38, tint: "#ffdcb8", glint: true },
       { x: 0.878, y: 0.194, mag: 1.12, tint: "#d9e9ff" },
@@ -156,8 +145,6 @@ const CONSTELLATIONS: ConstellationDef[] = [
   },
   {
     id: "lyra",
-    vx: -0.0022,
-    vy: -0.0002,
     stars: [
       { x: 0.228, y: 0.295, mag: 1.35, tint: "#dcecff", glint: true },
       { x: 0.252, y: 0.312, mag: 0.88 },
@@ -186,11 +173,16 @@ const STAR_TINTS = [
   "#ebe3ff",
 ];
 
-const LAYER_BASE_SPEED: Record<0 | 1 | 2, number> = {
-  0: 0.0017, // Far micro-stars (~2.4px/s at 1440px)
-  1: 0.0032, // Mid stars (~4.6px/s at 1440px)
-  2: 0.0052, // Near prominent stars (~7.5px/s at 1440px)
-};
+/**
+ * The whole sky (every star and every constellation) drifts as ONE layer at this
+ * single pace, so nothing appears to slide past anything else.
+ * Screen widths per second: ~3.2px/s at 1440px.
+ */
+const SKY_DRIFT = -0.0022;
+/** Shared pointer-parallax and scroll-lift factors (px), identical for every star */
+const SKY_POINTER_X = 6;
+const SKY_POINTER_Y = 4;
+const SKY_SCROLL = 0.65;
 
 /**
  * Generates an organically distributed, non-overlapping star field using a
@@ -285,41 +277,29 @@ function generateStars(targetCount: number, width: number, height: number): Star
       let layer: 0 | 1 | 2;
       let hasGlint = false;
       let glintSize = 0;
-      let depth: number;
 
       if (m < 0.7) {
         layer = 0;
         r = 0.42 + rand() * 0.38;
         baseAlpha = 0.24 + rand() * 0.38;
-        depth = 0.28 + rand() * 0.16;
       } else if (m < 0.93) {
         layer = 1;
         r = 0.82 + rand() * 0.42;
         baseAlpha = 0.48 + rand() * 0.34;
-        depth = 0.54 + rand() * 0.18;
       } else if (m < 0.99) {
         layer = 2;
         r = 1.25 + rand() * 0.44;
         baseAlpha = 0.72 + rand() * 0.24;
-        depth = 0.82 + rand() * 0.16;
       } else {
         layer = 2;
         r = 1.65 + rand() * 0.4;
         baseAlpha = 0.88 + rand() * 0.12;
         hasGlint = y < 0.56;
         glintSize = 6.5 + rand() * 4.8;
-        depth = 0.92 + rand() * 0.1;
       }
 
       const altitudeFade = 1 - smoothstep(0.48, Y_MAX, y);
       baseAlpha *= 0.22 + 0.78 * altitudeFade;
-
-      // Every single star gets its own unique slow velocity & subtle directional variation
-      const baseSpeed = LAYER_BASE_SPEED[layer] * (0.78 + rand() * 0.44);
-      // Coherent westward-to-slight-diagonal celestial drift with unique per-star direction angle
-      const driftAngle = Math.PI + (rand() - 0.5) * 0.48; // ~180° ± 14°
-      const vx = Math.cos(driftAngle) * baseSpeed;
-      const vy = Math.sin(driftAngle) * baseSpeed * 0.75;
 
       const twinkles = rand() < 0.26;
 
@@ -329,8 +309,6 @@ function generateStars(targetCount: number, width: number, height: number): Star
         r,
         baseAlpha,
         layer,
-        vx,
-        vy,
         twinkles,
         twinklePeriod: 9 + rand() * 14,
         twinklePhase: rand() * Math.PI * 2,
@@ -338,12 +316,89 @@ function generateStars(targetCount: number, width: number, height: number): Star
         color: STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)],
         hasGlint,
         glintSize,
-        depth,
       });
     }
   }
 
   return stars;
+}
+
+/* ── Pre-drawn sprites ──
+   Glows and glints used to build fresh canvas gradients for every star on every
+   frame (~90 allocations per frame). They are now rendered once per tint into
+   small offscreen canvases and stamped with drawImage. */
+const SPRITE_PX = 64;
+const glowSprites = new Map<string, HTMLCanvasElement>();
+const glintSprites = new Map<string, HTMLCanvasElement>();
+
+function makeCanvas(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+/** Soft round star glow: tint core fading through a cool haze (same stops as before) */
+function getGlowSprite(tint: string) {
+  let sprite = glowSprites.get(tint);
+  if (!sprite) {
+    sprite = makeCanvas(SPRITE_PX, SPRITE_PX);
+    const g = sprite.getContext("2d")!;
+    const r = SPRITE_PX / 2;
+    const grad = g.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0, tint);
+    grad.addColorStop(0.35, "rgba(220, 226, 255, 0.26)");
+    grad.addColorStop(1, "rgba(220, 226, 255, 0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+    glowSprites.set(tint, sprite);
+  }
+  return sprite;
+}
+
+/** Four-point glint (horizontal + slightly taller vertical spike + small halo) */
+function getGlintSprite(color: string) {
+  let sprite = glintSprites.get(color);
+  if (!sprite) {
+    const w = SPRITE_PX;
+    const h = Math.round(SPRITE_PX * 1.15);
+    sprite = makeCanvas(w, h);
+    const g = sprite.getContext("2d")!;
+    const cx = w / 2;
+    const cy = h / 2;
+    const size = w / 2;
+    // Line width tuned for the typical on-screen glint size (~8–11px)
+    g.lineWidth = 0.75 * (size / 9);
+    g.globalAlpha = 0.62;
+    const hGrad = g.createLinearGradient(0, cy, w, cy);
+    hGrad.addColorStop(0, "rgba(255,255,255,0)");
+    hGrad.addColorStop(0.5, color);
+    hGrad.addColorStop(1, "rgba(255,255,255,0)");
+    g.strokeStyle = hGrad;
+    g.beginPath();
+    g.moveTo(0, cy);
+    g.lineTo(w, cy);
+    g.stroke();
+    const vGrad = g.createLinearGradient(cx, 0, cx, h);
+    vGrad.addColorStop(0, "rgba(255,255,255,0)");
+    vGrad.addColorStop(0.5, color);
+    vGrad.addColorStop(1, "rgba(255,255,255,0)");
+    g.strokeStyle = vGrad;
+    g.beginPath();
+    g.moveTo(cx, 0);
+    g.lineTo(cx, h);
+    g.stroke();
+    g.globalAlpha = 0.32;
+    const halo = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.42);
+    halo.addColorStop(0, color);
+    halo.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = halo;
+    g.beginPath();
+    g.arc(cx, cy, size * 0.42, 0, Math.PI * 2);
+    g.fill();
+    glintSprites.set(color, sprite);
+  }
+  return sprite;
 }
 
 function drawFourPointGlint(
@@ -352,44 +407,32 @@ function drawFourPointGlint(
   y: number,
   size: number,
   alpha: number,
-  color: string
+  color: string,
 ) {
   if (alpha < 0.05) return;
-  ctx.save();
-  ctx.globalAlpha = alpha * 0.62;
-
-  const hGrad = ctx.createLinearGradient(x - size, y, x + size, y);
-  hGrad.addColorStop(0, "rgba(255,255,255,0)");
-  hGrad.addColorStop(0.5, color);
-  hGrad.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.strokeStyle = hGrad;
-  ctx.lineWidth = 0.75;
-  ctx.beginPath();
-  ctx.moveTo(x - size, y);
-  ctx.lineTo(x + size, y);
-  ctx.stroke();
-
+  ctx.globalAlpha = alpha;
   const vSize = size * 1.15;
-  const vGrad = ctx.createLinearGradient(x, y - vSize, x, y + vSize);
-  vGrad.addColorStop(0, "rgba(255,255,255,0)");
-  vGrad.addColorStop(0.5, color);
-  vGrad.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.strokeStyle = vGrad;
-  ctx.beginPath();
-  ctx.moveTo(x, y - vSize);
-  ctx.lineTo(x, y + vSize);
-  ctx.stroke();
+  ctx.drawImage(getGlintSprite(color), x - size, y - vSize, size * 2, vSize * 2);
+}
 
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 0.42);
-  halo.addColorStop(0, color);
-  halo.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.globalAlpha = alpha * 0.32;
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(x, y, size * 0.42, 0, Math.PI * 2);
-  ctx.fill();
+/* ── Shooting stars ──
+   Rare (one every 15–25s, never two at once), short, shallow streaks in the upper sky. */
+interface ShootingStar {
+  x: number;
+  y: number;
+  dx: number; // unit direction
+  dy: number;
+  speed: number; // px / s
+  length: number; // tail length, px
+  start: number; // seconds (sky clock)
+  duration: number; // seconds
+}
 
-  ctx.restore();
+const SHOOTING_MIN_GAP = 15;
+const SHOOTING_MAX_GAP = 25;
+
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
@@ -409,7 +452,19 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     let dpr = 1;
     let stars: Star[] = [];
     let isVisible = true;
-    let rafId = 0;
+
+    // Phones (and any coarse pointer): redraw the slow drift at 30fps instead of 60
+    const lowPower = isCoarsePointer || window.innerWidth < 768;
+    const FRAME_BUDGET_MS = lowPower ? 1000 / 30 - 2 : 0;
+
+    // Opening timeline: stars ignite from the horizon upward (lib/heroTimeline.ts)
+    const mountClock = performance.now();
+    const introOffset = reducedMotion ? Infinity : secondsSinceFirstPaint();
+    const introSeconds = () => introOffset + (performance.now() - mountClock) / 1000;
+
+    let shooting: ShootingStar | null = null;
+    // First streak well after the opening has settled, then every 15–25s
+    let nextShootingAt = 10 + Math.random() * 8;
 
     const pointer = { x: -1, y: -1, targetX: 0, targetY: 0, curX: 0, curY: 0 };
     const hoverStrength = CONSTELLATIONS.map(() => 0);
@@ -448,12 +503,24 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       const scrollLift = reducedMotion ? 0 : -p * 42;
       const isCompact = width < 768;
 
-      // 1. Every single background star moves continuously along its own velocity with seamless toroidal wrapping
+      // Ignite front: sweeps from just below the horizon (y≈0.9) up past the zenith.
+      // A star is lit once the front has passed above it, so the horizon lights first.
+      const introT = introSeconds();
+      const igniteProgress = Math.min(
+        1,
+        Math.max(0, (introT - HERO_INTRO.starsStart) / HERO_INTRO.starsDuration),
+      );
+      const igniting = igniteProgress < 1;
+      const igniteFront = 0.9 - easeOutCubic(igniteProgress) * 1.1;
+      const ignite = (normY: number) =>
+        igniting ? smoothstep(igniteFront, igniteFront + 0.14, normY) : 1;
+
+      // 1. Background stars: all drift together with the shared sky motion (seamless horizontal wrap)
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
 
-        const curX = reducedMotion ? s.x : wrapRange(s.x + timeSec * s.vx, 0, 1);
-        const curY = reducedMotion ? s.y : wrapRange(s.y + timeSec * s.vy, Y_MIN, Y_SPAN);
+        const curX = reducedMotion ? s.x : wrapRange(s.x + timeSec * SKY_DRIFT, 0, 1);
+        const curY = s.y;
 
         // Smooth edge feather at top & bottom boundaries so wrapped stars never pop
         const edgeFade =
@@ -470,11 +537,12 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           twinkle = 1 - s.twinkleDepth * pulse;
         }
 
-        const alpha = s.baseAlpha * twinkle * dawnVisibility * edgeFade;
+        const alpha = s.baseAlpha * twinkle * dawnVisibility * edgeFade * ignite(curY);
         if (alpha <= 0.015) continue;
 
-        const px = curX * width + pointer.curX * 8 * s.depth;
-        const py = curY * height + scrollLift * s.depth + pointer.curY * 5 * s.depth;
+        // Same pointer/scroll offset as the constellations: one rigid sky
+        const px = curX * width + pointer.curX * SKY_POINTER_X;
+        const py = curY * height + scrollLift * SKY_SCROLL + pointer.curY * SKY_POINTER_Y;
 
         ctx.globalAlpha = alpha;
         ctx.fillStyle = s.color;
@@ -487,7 +555,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
         }
       }
 
-      // 2. Every constellation moves continuously as a coherent celestial group with seamless horizontal wrap
+      // 2. Constellations ride the same sky motion as the background stars
       const constellationFade = Math.max(0, 1 - p * 1.55);
       if (constellationFade > 0.01) {
         CONSTELLATIONS.forEach((constellation, idx) => {
@@ -508,16 +576,14 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           // Wrap horizontally across [-0.14, 1.14] (span 1.28) so groups enter/exit cleanly off-screen
           const wrappedCx = reducedMotion
             ? baseCx
-            : wrapRange(baseCx + timeSec * constellation.vx, -0.14, 1.28);
-          // Subtle bounded vertical drift within the upper sky
-          const offsetY = reducedMotion ? 0 : Math.sin(timeSec * 0.05 + idx * 1.7) * 0.016;
+            : wrapRange(baseCx + timeSec * SKY_DRIFT, -0.14, 1.28);
           const deltaX = wrappedCx - baseCx;
-          const deltaY = offsetY;
+          const deltaY = 0;
 
           // Fade softly as a constellation glides across off-screen wrap boundaries
           const wrapEdgeFade =
             smoothstep(-0.12, 0.04, wrappedCx) * (1 - smoothstep(0.96, 1.12, wrappedCx));
-          const groupAlpha = constellationFade * wrapEdgeFade;
+          const groupAlpha = constellationFade * wrapEdgeFade * ignite(baseCy);
           if (groupAlpha <= 0.01) return;
 
           const pts = constellation.stars.map((st) => {
@@ -528,17 +594,17 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
               const relY = st.y - baseCy;
               const compactCx =
                 constellation.id === "cassiopeia"
-                  ? wrapRange(0.2 + timeSec * constellation.vx, -0.16, 1.32)
+                  ? wrapRange(0.2 + timeSec * SKY_DRIFT, -0.16, 1.32)
                   : constellation.id === "ursa-major"
-                    ? wrapRange(0.5 + timeSec * constellation.vx, -0.16, 1.32)
-                    : wrapRange(0.8 + timeSec * constellation.vx, -0.16, 1.32);
+                    ? wrapRange(0.5 + timeSec * SKY_DRIFT, -0.16, 1.32)
+                    : wrapRange(0.8 + timeSec * SKY_DRIFT, -0.16, 1.32);
               nx = compactCx + relX * 1.35;
               ny = baseCy * 0.88 + 0.03 + relY * 0.9 + deltaY;
             }
 
             return {
-              x: nx * width + pointer.curX * 6,
-              y: ny * skySpanH + scrollLift * 0.65 + pointer.curY * 4,
+              x: nx * width + pointer.curX * SKY_POINTER_X,
+              y: ny * skySpanH + scrollLift * SKY_SCROLL + pointer.curY * SKY_POINTER_Y,
               mag: st.mag,
               tint: st.tint || "#f5f6ff",
               glint: st.glint,
@@ -564,6 +630,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           const boost = hoverStrength[idx];
 
           ctx.save();
+          ctx.globalAlpha = 1;
           ctx.lineWidth = 0.65;
           ctx.strokeStyle = `rgba(226, 224, 255, ${(0.17 + boost * 0.18) * groupAlpha})`;
           ctx.beginPath();
@@ -592,16 +659,8 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
             const radius = 1.15 * pt.mag;
 
             const glowR = radius * 3.8;
-            const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, glowR);
-            grad.addColorStop(0, pt.tint);
-            grad.addColorStop(0.35, "rgba(220, 226, 255, 0.26)");
-            grad.addColorStop(1, "rgba(220, 226, 255, 0)");
-
             ctx.globalAlpha = alpha * 0.72;
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, glowR, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.drawImage(getGlowSprite(pt.tint), pt.x - glowR, pt.y - glowR, glowR * 2, glowR * 2);
 
             ctx.globalAlpha = alpha;
             ctx.fillStyle = pt.tint;
@@ -616,31 +675,81 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
         });
       }
 
+      // 3. Shooting star: rare, brief, never two at once; fades away with the sunrise
+      if (!reducedMotion && constellationFade > 0.01) {
+        if (!shooting && timeSec >= nextShootingAt) {
+          const angle = ((160 + Math.random() * 10) * Math.PI) / 180; // down and to the left, shallow
+          shooting = {
+            x: width * (0.35 + Math.random() * 0.6),
+            y: skySpanH * (0.06 + Math.random() * 0.2),
+            dx: Math.cos(angle),
+            dy: Math.sin(angle), // positive = downward on screen
+            speed: Math.max(520, width * 0.55),
+            length: Math.max(90, width * 0.085),
+            start: timeSec,
+            duration: 0.85,
+          };
+        }
+        if (shooting) {
+          const t = (timeSec - shooting.start) / shooting.duration;
+          if (t >= 1) {
+            shooting = null;
+            nextShootingAt =
+              timeSec + SHOOTING_MIN_GAP + Math.random() * (SHOOTING_MAX_GAP - SHOOTING_MIN_GAP);
+          } else {
+            const travel = shooting.speed * shooting.duration * easeOutCubic(t);
+            const hx = shooting.x + shooting.dx * travel + pointer.curX * SKY_POINTER_X;
+            const hy =
+              shooting.y +
+              shooting.dy * travel +
+              scrollLift * SKY_SCROLL +
+              pointer.curY * SKY_POINTER_Y;
+            // Tail grows in, then the whole streak fades out
+            const tail = shooting.length * Math.min(1, t * 3);
+            const tx = hx - shooting.dx * tail;
+            const ty = hy - shooting.dy * tail;
+            const env = Math.sin(Math.PI * Math.min(1, t * 1.05)) * constellationFade;
+            const grad = ctx.createLinearGradient(tx, ty, hx, hy);
+            grad.addColorStop(0, "rgba(220, 226, 255, 0)");
+            grad.addColorStop(1, "rgba(255, 252, 244, 0.95)");
+            ctx.globalAlpha = env;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.3;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+            ctx.globalAlpha = env * 0.85;
+            ctx.drawImage(getGlowSprite("#fffaf0"), hx - 5, hy - 5, 10, 10);
+          }
+        }
+      }
+
       ctx.globalAlpha = 1;
     };
 
     resize();
 
     let lastTime = performance.now();
+    let lastDraw = 0;
     const startTime = lastTime;
 
     const tick = (now: number) => {
-      if (!isVisible) return;
+      if (FRAME_BUDGET_MS && now - lastDraw < FRAME_BUDGET_MS) return;
+      lastDraw = now;
       const dtSec = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       renderFrame((now - startTime) / 1000, dtSec);
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(tick);
-      }
     };
 
+    /* Runs on the shared hero frame loop, which already stops while the tab is hidden */
     const startLoop = () => {
-      window.cancelAnimationFrame(rafId);
       if (reducedMotion) {
         renderFrame(0, 0);
-      } else if (isVisible && !document.hidden) {
+      } else if (isVisible) {
         lastTime = performance.now();
-        rafId = window.requestAnimationFrame(tick);
+        startFrameTask(tick);
       }
     };
 
@@ -665,28 +774,19 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       pointer.targetY = 0;
     };
 
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        window.cancelAnimationFrame(rafId);
-      } else {
-        startLoop();
-      }
-    };
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
         if (isVisible) startLoop();
-        else window.cancelAnimationFrame(rafId);
+        else stopFrameTask(tick);
       },
-      { rootMargin: "120px 0px" }
+      { rootMargin: "120px 0px" },
     );
     observer.observe(canvas);
 
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
-    document.addEventListener("visibilitychange", onVisibilityChange);
 
     const onScrollReduced = () => {
       if (reducedMotion && isVisible) renderFrame(0, 0);
@@ -698,12 +798,11 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
     startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopFrameTask(tick);
       observer.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (reducedMotion) {
         window.removeEventListener("scroll", onScrollReduced);
       }
