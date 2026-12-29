@@ -342,7 +342,7 @@ export function CylindricalTeamCarousel({
                       <p
                         className={`mt-0.5 sm:mt-1 ${
                           usesCompactDimensions
-                            ? "text-[9.5px] sm:text-[10px] tracking-[0.14em]"
+                            ? "text-[9.5px] max-sm:text-[10.5px] max-sm:tracking-[0.04em] sm:text-[10px] tracking-[0.14em]"
                             : "text-[10.5px] sm:text-[11px] tracking-[0.14em]"
                         } font-normal uppercase text-ink-soft line-clamp-1`}
                       >
@@ -355,9 +355,9 @@ export function CylindricalTeamCarousel({
                         <p
                           className={`${
                             usesCompactDimensions
-                              ? "text-[11px] sm:text-[11.5px]"
+                              ? "text-[11px] max-sm:text-[12px] sm:text-[11.5px]"
                               : "text-[11.5px] sm:text-[12px]"
-                          } leading-tight sm:leading-snug text-[#2E2A40] dark:text-ink italic font-medium line-clamp-2`}
+                          } leading-tight sm:leading-snug text-[#2E2A40] dark:text-ink italic font-medium line-clamp-2 max-sm:line-clamp-3`}
                           style={{
                             fontFamily: "var(--font-sans), system-ui, sans-serif",
                           }}
@@ -377,12 +377,12 @@ export function CylindricalTeamCarousel({
 
       {/* ── Centered Carousel Navigation ── */}
       <div className="relative z-20 mt-3 flex justify-center sm:mt-4">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-md:gap-2">
           <button
             type="button"
             onClick={() => rotateToStep("prev")}
             aria-label="Rotate carousel to previous member"
-            className="group flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
+            className="group flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
           >
             <ChevronLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
           </button>
@@ -390,7 +390,7 @@ export function CylindricalTeamCarousel({
             type="button"
             onClick={() => rotateToStep("next")}
             aria-label="Rotate carousel to next member"
-            className="group flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
+            className="group flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-line bg-white/80 dark:bg-surface-2/80 backdrop-blur-xs text-accent-ink shadow-sm transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
           >
             <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </button>

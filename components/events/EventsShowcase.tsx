@@ -167,7 +167,10 @@ function TimelineRow({
           alt={event.title}
           fill
           sizes="(max-width: 768px) 100vw, 46vw"
-          className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] select-none"
+          className={cn(
+            "object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] select-none",
+            event.id === "we-local-bengaluru-2026" && "max-md:object-[50%_22%]",
+          )}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1033]/35 via-transparent to-transparent" />
         <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-black/5 dark:ring-white/10" />
@@ -196,7 +199,7 @@ function TimelineRow({
       </span>
 
       <p
-        className="relative text-[11px] font-semibold uppercase tracking-[0.22em] text-accent-ink"
+        className="relative text-[11px] max-md:text-[12px] font-semibold uppercase tracking-[0.22em] text-accent-ink"
         style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
       >
         {month} <span className="opacity-60">·</span> {year}
@@ -330,7 +333,7 @@ export function EventsShowcase() {
   return (
     <section
       id="events"
-      className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-12 md:pt-16 pb-24 sm:pb-32 lg:pb-40"
+      className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-12 md:pt-16 pb-24 max-md:pb-16 sm:pb-32 lg:pb-40"
       aria-label="SWE MIT-WPU Events Timeline"
     >
       <style>{`
@@ -368,17 +371,17 @@ export function EventsShowcase() {
         .dark .tl-node-gear { color: #a78bfa; }
       `}</style>
 
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1180px] px-6 sm:px-8 lg:px-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: reduced ? 0 : 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.2, ease: SOFT }}
-          className="max-w-3xl mx-auto text-center mb-16 sm:mb-24"
+          className="max-w-3xl mx-auto text-center max-md:text-left max-md:mb-10 mb-16 sm:mb-24"
         >
           <h1
-            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
+            className="text-[2rem] sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.03em",
@@ -388,7 +391,7 @@ export function EventsShowcase() {
             <span className="font-accent text-accent-ink">Created</span>
           </h1>
           <p
-            className="mt-3 text-sm sm:text-base md:text-lg text-ink-soft font-light max-w-2xl mx-auto leading-relaxed"
+            className="mt-3 text-sm sm:text-base md:text-lg text-ink-soft font-light max-w-2xl mx-auto max-md:mx-0 leading-relaxed"
             style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
           >
             A collection of events, experiences and moments that make our journey memorable.

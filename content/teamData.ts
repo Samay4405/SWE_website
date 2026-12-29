@@ -61,7 +61,7 @@ export const coreTeamMembers: EditorialTeamMember[] = [
   {
     id: "core-7",
     name: "Mrinmayee Gokhale",
-    designation: "Affliate Manager",
+    designation: "Affiliate Manager",
     photo: "/images/team/mrinmayee-gokhale.jpeg",
     photoPosition: { x: 0, y: 50},
     quote: "Building bridges beyond our community.",
@@ -69,7 +69,7 @@ export const coreTeamMembers: EditorialTeamMember[] = [
   {
     id: "core-8",
     name: "Krisha Oswal",
-    designation: "Joint Affliate Manager",
+    designation: "Joint Affiliate Manager",
     photo: "/images/team/krisha-oswal.jpg",
     photoScale: 1.8,
     photoPosition: { x: 0, y: 60},

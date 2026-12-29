@@ -7,6 +7,7 @@ import { startFrameTask, stopFrameTask } from "@/lib/frameLoop";
 import { heroIntroCssVars } from "@/lib/heroTimeline";
 import { HeroNightSky } from "./HeroNightSky";
 import { HeroHorizonScene } from "./HeroHorizonScene";
+import { HeroTapStars } from "./HeroTapStars";
 import "./Hero.css";
 
 /* Every word is 7+ letters, so the line keeps a steady, generous rhythm */
@@ -181,6 +182,9 @@ export function Hero() {
         {/* Thin scroll cue: hints that the scene continues, fades as scrolling starts */}
         <span className="hero-dawn__cue" aria-hidden="true" />
       </div>
+
+      {/* Phones only: constellations that light up when tapped */}
+      <HeroTapStars />
 
       {/* Seamless sunrise-to-daylight atmospheric corridor melting cleanly into pure white */}
       <div className="hero-dawn__transition" aria-hidden="true" />

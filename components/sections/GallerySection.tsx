@@ -18,7 +18,7 @@ export function GallerySection() {
         <div className="mb-6 sm:mb-8">
           <ScrollReveal className="max-w-2xl text-left">
             <h1
-              className="text-3xl sm:text-4xl md:text-5xl text-left font-semibold tracking-tight text-ink lg:whitespace-nowrap"
+              className="text-[2rem] sm:text-4xl md:text-5xl text-left font-semibold tracking-tight text-ink lg:whitespace-nowrap"
               style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}
             >
               Moments in{" "}
@@ -34,7 +34,12 @@ export function GallerySection() {
         </div>
 
         {/* ── React Bits Masonry Grid with Soft Scroll Reveal ── */}
-        <ScrollReveal delay={0.15} className="w-full relative min-h-[400px]">
+        {/* On phones the grid is so tall that the reveal threshold can never be met, so the
+            wrapper is always shown there; each photo still has its own scroll reveal */}
+        <ScrollReveal
+          delay={0.15}
+          className="w-full relative min-h-[400px] max-md:!opacity-100 max-md:!transform-none max-md:!filter-none pointer-coarse:max-lg:!opacity-100 pointer-coarse:max-lg:!transform-none pointer-coarse:max-lg:!filter-none"
+        >
           <Masonry
             items={galleryMasonryItems}
             columnWidth={260}

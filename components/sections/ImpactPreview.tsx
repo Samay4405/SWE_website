@@ -24,9 +24,9 @@ function EditorialTestimonialRow({
     : [story.testimonial];
 
   return (
-    <article className="flex flex-col md:flex-row items-center md:items-start w-full">
+    <article className="flex flex-col md:flex-row items-start w-full">
       {/* ── Left Column: Author Identity ── */}
-      <div className="w-full md:w-64 lg:w-72 xl:w-80 shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
+      <div className="w-full md:w-64 lg:w-72 xl:w-80 shrink-0 flex flex-col items-start text-left">
         {/* Large Circular Profile Photograph */}
         <div className="relative size-32 sm:size-36 md:size-40 lg:size-44 rounded-full overflow-hidden shrink-0 shadow-sm border border-[#E5DFEF] dark:border-line bg-[#F2EFF7] dark:bg-surface-2">
           {story.photograph ? (
@@ -135,21 +135,21 @@ export function ImpactPreview() {
   return (
     <section
       id="impact"
-      className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-12 md:pt-16 pb-20 sm:pb-28 lg:pb-36"
+      className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-12 md:pt-16 pb-20 max-md:pb-16 sm:pb-28 lg:pb-36"
       aria-label="Stories That Stay — Alumnae Testimonials"
     >
-      <div className="container px-4 sm:px-6 lg:px-8 mx-auto max-w-[1200px]">
+      <div className="container px-6 sm:px-6 lg:px-8 mx-auto max-w-[1200px]">
         {/* ── Section Heading: Centered with Generous Breathing Space ── */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="max-w-3xl mx-auto text-center mb-12 sm:mb-16"
+          className="max-w-3xl mx-auto text-center max-md:text-left mb-12 sm:mb-16"
         >
           {/* Heading */}
           <motion.h1
             variants={fadeUpVariant}
-            className="mb-4 text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-ink leading-[1.08]"
+            className="mb-4 text-[2rem] sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-ink leading-[1.08]"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",
@@ -162,7 +162,7 @@ export function ImpactPreview() {
           {/* Subtitle */}
           <motion.p
             variants={fadeUpVariant}
-            className="text-base sm:text-lg lg:text-xl text-ink-soft tracking-tight font-light leading-relaxed max-w-2xl mx-auto"
+            className="text-base sm:text-lg lg:text-xl text-ink-soft tracking-tight font-light leading-relaxed max-w-2xl mx-auto max-md:mx-0"
             style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
           >
             A collection of voices, experiences and heartfelt words from the people who make SWE special.

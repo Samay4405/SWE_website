@@ -867,13 +867,28 @@
 
 /* ── Mobile ── */
 @media (max-width: 767px) {
-  /* Phones stacked the two buttons: 48px + 10px gap + 48px */
+  /* The title is centred in the open sky, large, with the stargazer small on her hill at
+     the foot of the screen */
   .hero-dawn {
-    --hd-cta-space: calc(var(--hd-gap) * 1.5 + 106px);
+    --hd-cta-space: 0px;
+    --hd-tail: 130px;
+    /* Where her feet stand; every range moves with it, so she always stays on her hill */
+    --hd-stand: 9svh;
+    --hd-figure: clamp(112px, 20svh, 184px);
   }
 
   .hero-dawn__stage {
-    padding: 5.25rem 1.15rem clamp(3.4rem, 8svh, 4.75rem);
+    justify-content: center;
+    /* Top: navbar and the upper constellations. Bottom: the stargazer */
+    padding: 17svh 1.5rem calc(var(--hd-stand) + var(--hd-figure) + 0.5rem);
+  }
+
+  .hero-dawn__content {
+    padding: 0;
+  }
+
+  .hero-dawn__content::before {
+    inset: -3.5rem -5rem;
   }
 
   .hero-dawn__ridge-layer--far {
@@ -892,21 +907,25 @@
     transform: scale(0.84) translate3d(0, calc(var(--scroll-p) * -24px), 0);
   }
 
-  /* On mobile, elevate the horizon crest slightly so the female engineer silhouette
-     stands clearly in the open twilight sky above the centered heading & stacked CTAs */
   .hero-dawn__figure {
-    left: 4%;
-    bottom: 41svh;
-    height: clamp(126px, 18svh, 158px);
+    left: 5%;
+    bottom: var(--hd-stand);
+    height: var(--hd-figure);
   }
 
   .hero-dawn__ridge-layer--fore {
-    bottom: 22svh;
+    bottom: calc(var(--hd-stand) - 17.5svh);
     height: clamp(210px, 34svh, 290px);
   }
 
+  /* Squeezed to a phone's width this hill falls away beneath her; stretched, its crest
+     runs level under her feet and slopes off gently to the right */
+  .hero-dawn__ridge-layer--fore svg {
+    width: 300%;
+  }
+
   .hero-dawn__ridge-layer--front {
-    bottom: 19svh;
+    bottom: calc(var(--hd-stand) - 22svh);
     height: clamp(215px, 35svh, 295px);
   }
 
@@ -927,40 +946,45 @@
     background: linear-gradient(
       180deg,
       #0c0c23 0%,
-      rgba(12, 12, 35, 0.6) 45%,
+      rgba(12, 12, 35, 0.92) 35%,
+      rgba(12, 12, 35, 0.55) 65%,
       rgba(12, 12, 35, 0) 100%
     );
   }
 
   .hero-dawn__ridge-layer--mid {
-    bottom: 28svh;
+    bottom: calc(var(--hd-stand) - 13svh);
     height: clamp(185px, 30svh, 255px);
   }
 
   .hero-dawn__ridge-layer--far {
-    bottom: 33svh;
+    bottom: calc(var(--hd-stand) - 8svh);
     height: clamp(170px, 27svh, 235px);
   }
 
   .hero-dawn__eyebrow {
     gap: 10px;
-    font-size: 10px;
-    letter-spacing: 0.28em;
+    font-size: 12px;
+    letter-spacing: 0.24em;
   }
 
   .hero-dawn__rule {
     width: 22px;
   }
 
-  .hero-dawn__line {
-    white-space: normal;
-  }
-
   .hero-dawn__title {
     --hd-title-track: 0.065em;
     --hd-title-track-from: 0.11em;
-    font-size: clamp(1.75rem, 8.2vw, 2.65rem);
-    line-height: 1.12;
+    font-size: min(13vw, 7.4svh, 4.25rem);
+    line-height: 1.04;
+  }
+
+  /* "Women" gets a line of its own, larger than the capitals around it */
+  .hero-dawn__focus {
+    --hd-focus-size: 1.42em;
+    display: block;
+    line-height: 0.92;
+    color: #fff0e4;
   }
 
   .hero-dawn__place {
@@ -981,6 +1005,13 @@
 
   .hero-dawn {
     --hd-tail: clamp(120px, 19svh, 185px);
+  }
+}
+
+/* Short phones: a slightly smaller title keeps clear of the constellations around it */
+@media (max-width: 767px) and (max-height: 660px) {
+  .hero-dawn__title {
+    font-size: min(13vw, 6.2svh);
   }
 }
 

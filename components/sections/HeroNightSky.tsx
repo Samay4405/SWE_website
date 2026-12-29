@@ -610,11 +610,9 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       // 2. Constellations turn rigidly with the sky. Their linking lines rest at near
       //    invisible strength and only firm up a little when the pointer is near.
       const constellationFade = Math.max(0, 1 - p * 1.55);
-      if (constellationFade > 0.01) {
+      // Phones show the tappable constellations (HeroTapStars) instead
+      if (constellationFade > 0.01 && !isCompact) {
         CONSTELLATIONS.forEach((constellation, idx) => {
-          if (isCompact && (constellation.id === "lyra" || constellation.id === "cygnus")) {
-            return;
-          }
 
           let sumX = 0;
           let sumY = 0;

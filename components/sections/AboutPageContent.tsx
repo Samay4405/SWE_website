@@ -93,17 +93,17 @@ export function AboutPageContent() {
 
 
   return (
-    <div className="w-full bg-transparent overflow-hidden select-none py-14 sm:py-20 lg:py-24 space-y-24 sm:space-y-28 lg:space-y-36">
+    <div className="w-full bg-transparent overflow-hidden select-none py-14 max-md:pt-8 max-md:pb-16 sm:py-20 lg:py-24 space-y-24 max-md:space-y-20 sm:space-y-28 lg:space-y-36">
       {/* ═══════════════════════════════════════════════════════════════
           PART 1: MISSION (Top of Page)
           Two-column editorial composition with photo frame on right
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        className="mx-auto w-full max-w-[1320px] px-6 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
         id="mission"
         aria-label="Our Mission"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 max-md:gap-8 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
           {/* Left Column — Mission Text (~45% on desktop) */}
           <motion.div
             variants={containerVariants}
@@ -115,7 +115,7 @@ export function AboutPageContent() {
             {/* Two-tone editorial heading */}
             <motion.h1
               variants={fadeUpVariant}
-              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
+              className="text-[2rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 letterSpacing: "-0.03em",
@@ -214,7 +214,7 @@ export function AboutPageContent() {
           Three centred cards, each with an icon circle on its top edge
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        className="mx-auto w-full max-w-[1120px] px-6 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
         id="member-benefits"
         aria-label="SWE Member Benefits"
       >
@@ -223,10 +223,10 @@ export function AboutPageContent() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUpVariant}
-          className="text-center max-w-2xl mx-auto mb-10 sm:mb-14"
+          className="text-center max-w-2xl mx-auto max-md:mx-0 max-md:text-left mb-10 sm:mb-14"
         >
           <h2
-            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
+            className="text-[1.75rem] sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",
@@ -261,9 +261,9 @@ export function AboutPageContent() {
                   ? {}
                   : { y: -6, transition: { duration: 0.25 } }
               }
-              className="group relative flex w-full max-w-[380px] justify-self-center flex-col items-center rounded-2xl border border-accent-ink/40 ring-1 ring-accent-ink/15 bg-white dark:bg-surface-2 px-7 pb-9 pt-16 text-center shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)]"
+              className="group relative flex w-full max-w-[380px] justify-self-center flex-col items-center max-md:max-w-none max-md:items-start max-md:text-left rounded-2xl border border-accent-ink/40 ring-1 ring-accent-ink/15 bg-white dark:bg-surface-2 px-7 pb-9 pt-16 text-center shadow-[0_18px_42px_-14px_rgba(109,40,217,0.22)]"
             >
-              <div className="absolute left-1/2 top-0 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-accent-ink/40 bg-white dark:bg-surface-2 text-accent-ink shadow-[0_8px_20px_-10px_rgba(109,40,217,0.35)] transition-colors duration-300 group-hover:border-transparent group-hover:text-white">
+              <div className="absolute left-1/2 top-0 flex size-20 -translate-x-1/2 max-md:left-7 max-md:translate-x-0 -translate-y-1/2 items-center justify-center rounded-full border border-accent-ink/40 bg-white dark:bg-surface-2 text-accent-ink shadow-[0_8px_20px_-10px_rgba(109,40,217,0.35)] transition-colors duration-300 group-hover:border-transparent group-hover:text-white">
                 {/* Purple gradient, faded in on hover */}
                 <span
                   aria-hidden="true"
@@ -285,7 +285,7 @@ export function AboutPageContent() {
           4 distinct items in a 2x2 grid with icon, title, and one-line description
          ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
+        className="mx-auto w-full max-w-[1320px] px-6 sm:px-8 md:px-10 lg:px-12 scroll-mt-28"
         id="what-we-do"
         aria-label="What We Do"
       >
@@ -294,10 +294,10 @@ export function AboutPageContent() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUpVariant}
-          className="text-center max-w-2xl mx-auto mb-12 sm:mb-16"
+          className="text-center max-w-2xl mx-auto max-md:mx-0 max-md:text-left mb-12 sm:mb-16"
         >
           <h2
-            className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
+            className="text-[1.75rem] sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "var(--font-display), system-ui, sans-serif",
               letterSpacing: "-0.025em",

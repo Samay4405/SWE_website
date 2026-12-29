@@ -27,22 +27,22 @@ export function TeamSection() {
   return (
     <section
       id="team"
-      className="relative w-full bg-transparent text-ink overflow-x-clip pt-8 sm:pt-12 md:pt-16 pb-12 sm:pb-16 md:pb-20"
+      className="relative w-full bg-transparent text-ink overflow-x-clip pt-8 sm:pt-12 md:pt-16 pb-12 max-md:pb-10 sm:pb-16 md:pb-20"
       aria-label="SWE MIT-WPU Team Showcase"
     >
-      <div className="mx-auto w-full max-w-[1340px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1340px] px-6 sm:px-6 lg:px-8">
         <motion.div
           variants={fadeUpVariant}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="mb-8 sm:mb-12 text-center font-semibold tracking-tight text-ink"
+          className="mb-8 sm:mb-12 text-center max-md:text-left font-semibold tracking-tight text-ink"
           style={{
             fontFamily: "var(--font-display), system-ui, sans-serif",
             letterSpacing: "-0.03em",
           }}
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink">
+          <h1 className="text-[2rem] sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink">
             The <span className="font-accent">Minds</span> Behind SWE.
           </h1>
           <p className="mt-3 text-base font-light leading-relaxed tracking-normal text-ink-soft sm:text-lg">
@@ -54,7 +54,7 @@ export function TeamSection() {
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 1 — CORE TEAM (Premium Two-Column Editorial Layout)
            ═══════════════════════════════════════════════════════════════ */}
-        <div id="core" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-120px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
+        <div id="core" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-120px)] max-md:min-h-0 max-md:py-6 flex flex-col justify-center py-8 sm:py-12 md:py-16">
           <div className="grid -translate-y-2 grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-14 items-center">
             {/* ── LEFT SIDE — TEXT CONTENT (~35% Width) ── */}
             <motion.div
@@ -62,11 +62,11 @@ export function TeamSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
-              className="lg:col-span-4 xl:col-span-4 flex flex-col justify-center text-center max-w-md lg:max-w-none mx-auto lg:mx-0 w-full"
+              className="lg:col-span-4 xl:col-span-4 flex flex-col justify-center text-center max-md:text-left max-w-md lg:max-w-none mx-auto max-md:mx-0 lg:mx-0 w-full"
             >
               {/* Core Team Heading */}
               <h2
-                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
+                className="text-[1.75rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",
@@ -108,7 +108,7 @@ export function TeamSection() {
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 2 — THE HEADS (Premium Two-Column Editorial Layout)
            ═══════════════════════════════════════════════════════════════ */}
-        <div id="heads" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-140px)] flex flex-col justify-center py-8 sm:py-12 md:py-16">
+        <div id="heads" className="scroll-mt-16 md:scroll-mt-18 relative min-h-[calc(100svh-140px)] max-md:min-h-0 max-md:py-6 flex flex-col justify-center py-8 sm:py-12 md:py-16">
           <div className="grid -translate-y-2 grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-14 items-center">
             {/* ── LEFT SIDE — TEXT CONTENT (~35% Width) ── */}
             <motion.div
@@ -116,11 +116,11 @@ export function TeamSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
-              className="lg:col-span-4 xl:col-span-4 flex flex-col justify-center text-center max-w-md lg:max-w-none mx-auto lg:mx-0 w-full"
+              className="lg:col-span-4 xl:col-span-4 flex flex-col justify-center text-center max-md:text-left max-w-md lg:max-w-none mx-auto max-md:mx-0 lg:mx-0 w-full"
             >
               {/* The Heads Heading */}
               <h2
-                className="text-4xl sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
+                className="text-[1.75rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",
