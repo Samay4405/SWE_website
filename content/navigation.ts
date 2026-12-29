@@ -45,12 +45,7 @@ export const socialLinks = [
   },
   {
     label: "LinkedIn",
-    href: "https://linkedin.com/company/swe-mitwpu",
+    href: "https://www.linkedin.com/company/swe-mit-wpu/",
     icon: "Linkedin",
-  },
-  {
-    label: "Twitter",
-    href: "https://x.com/swe_mitwpu",
-    icon: "Twitter",
   },
 ];
