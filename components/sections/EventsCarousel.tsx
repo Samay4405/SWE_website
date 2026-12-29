@@ -606,16 +606,7 @@ export function EventsCarousel() {
           viewport={{ once: true, amount: 0.15 }}
           className="relative w-full"
         >
-          {/* Editorial Edge Vignettes (Soft left and right stage fade) */}
-          <div
-            className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-r from-[#FCFBFE] dark:from-page to-transparent z-20"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 md:w-20 bg-gradient-to-l from-[#FCFBFE] dark:from-page to-transparent z-20"
-            aria-hidden="true"
-          />
-
+          {/* Edge fade masks the cards themselves, so no colour is painted over the page background */}
           <div
             ref={stageRef}
             aria-label="Events Horizontal Timeline. Drag or use arrow keys."
@@ -625,6 +616,8 @@ export function EventsCarousel() {
             onPointerCancel={onPointerUp}
             className={cn(
               "relative w-full cursor-grab overflow-hidden active:cursor-grabbing",
+              "[--edge-fade:2rem] sm:[--edge-fade:4rem] md:[--edge-fade:5rem]",
+              "[mask-image:linear-gradient(to_right,transparent,#000_var(--edge-fade),#000_calc(100%-var(--edge-fade)),transparent)]",
               TOUCH_GESTURE_CLASS,
             )}
             style={{
