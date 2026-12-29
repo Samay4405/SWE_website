@@ -101,6 +101,7 @@ export function Navbar() {
           <div className="flex-1 md:flex-none lg:flex-1 flex justify-start items-center">
             <Link
               href="/"
+              onClick={(e) => handleNavClick(e, "/")}
               className="flex max-md:min-h-11 shrink-0 items-center gap-2.5 group focus:outline-hidden"
               aria-label="SWE MIT-WPU Home"
             >

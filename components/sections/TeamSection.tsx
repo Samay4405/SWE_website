@@ -66,7 +66,7 @@ export function TeamSection() {
             >
               {/* Core Team Heading */}
               <h2
-                className="text-[1.75rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
+                className="text-[2rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",
@@ -120,7 +120,7 @@ export function TeamSection() {
             >
               {/* The Heads Heading */}
               <h2
-                className="text-[1.75rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
+                className="text-[2rem] sm:text-5xl md:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] font-semibold tracking-tight text-ink leading-[1.08]"
                 style={{
                   fontFamily: "var(--font-display), system-ui, sans-serif",
                   letterSpacing: "-0.03em",

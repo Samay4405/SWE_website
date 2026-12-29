@@ -190,6 +190,12 @@ const SKY_POINTER_X = 6;
 const SKY_POINTER_Y = 4;
 const SKY_SCROLL = 0.65;
 
+/** Phones: height of the constellations' centres, how dim they rest compared with larger
+ *  screens, and how long (ms) a tapped one stays a little brighter */
+const PHONE_SKY_Y = 0.165;
+const PHONE_CONSTELLATION_ALPHA = 0.5;
+const TAP_GLOW_MS = 1400;
+
 /** The annular sector (around the pivot) that covers the sky at any rotation */
 interface SkySector {
   px: number;
@@ -610,9 +616,12 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       // 2. Constellations turn rigidly with the sky. Their linking lines rest at near
       //    invisible strength and only firm up a little when the pointer is near.
       const constellationFade = Math.max(0, 1 - p * 1.55);
-      // Phones show the tappable constellations (HeroTapStars) instead
-      if (constellationFade > 0.01 && !isCompact) {
+      if (constellationFade > 0.01) {
         CONSTELLATIONS.forEach((constellation, idx) => {
+          // Three are plenty for a phone's narrow sky
+          if (isCompact && (constellation.id === "lyra" || constellation.id === "cygnus")) {
+            return;
+          }
 
           let sumX = 0;
           let sumY = 0;
@@ -633,7 +642,8 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
             let ny = st.y;
             if (isCompact) {
               nx = compactCx + (st.x - baseCx) * 1.35;
-              ny = baseCy * 0.88 + 0.03 + (st.y - baseCy) * 0.9;
+              // Between the navbar and the title
+              ny = PHONE_SKY_Y + (st.y - baseCy) * 0.8;
             }
             const rx = nx * width - sector.px;
             const ry = ny * skySpanH - sector.py;
@@ -664,7 +674,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
           }));
 
           let targetHover = 0;
-          if (!isCoarsePointer && !reducedMotion && pointer.x >= 0) {
+          if (!reducedMotion && pointer.x >= 0) {
             let cx = 0;
             let cy = 0;
             for (const pt of pts) {
@@ -674,8 +684,9 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
             cx /= pts.length;
             cy /= pts.length;
             const dist = Math.hypot(pointer.x - cx, pointer.y - cy);
-            if (dist < 170) {
-              targetHover = smoothstep(170, 35, dist);
+            const reach = isCompact ? 100 : 170;
+            if (dist < reach) {
+              targetHover = smoothstep(reach, 35, dist);
             }
           }
           hoverStrength[idx] += (targetHover - hoverStrength[idx]) * Math.min(1, dtSec * 4.5);
@@ -707,7 +718,10 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
             const starCalm = reducedMotion
               ? 1
               : 0.93 + 0.07 * Math.sin(timeSec * 0.55 + idx * 1.9 + sIdx * 1.1);
-            const alpha = Math.min(1, (0.82 + boost * 0.16) * starCalm * groupAlpha);
+            const rest = isCompact
+              ? 0.82 * PHONE_CONSTELLATION_ALPHA * headingClear(pt.x, pt.y)
+              : 0.82;
+            const alpha = Math.min(1, (rest + boost * 0.16) * starCalm * groupAlpha);
             const radius = 1.15 * pt.mag;
 
             const glowR = radius * 3.8;
@@ -822,6 +836,17 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       pointer.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
+    // Touch screens have no hover, so a tap briefly plays that part
+    let tapTimer: number | undefined;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!isCoarsePointer || reducedMotion) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      window.clearTimeout(tapTimer);
+      tapTimer = window.setTimeout(onPointerLeave, TAP_GLOW_MS);
+    };
+
     const onPointerLeave = () => {
       pointer.x = -1;
       pointer.y = -1;
@@ -841,6 +866,7 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
 
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
 
     const onScrollReduced = () => {
@@ -859,6 +885,8 @@ export function HeroNightSky({ scrollProgressRef }: HeroNightSkyProps) {
       observer.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.clearTimeout(tapTimer);
       document.removeEventListener("pointerleave", onPointerLeave);
       if (reducedMotion) {
         window.removeEventListener("scroll", onScrollReduced);
