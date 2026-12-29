@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { events } from "@/content/events";
 import { Button } from "@/components/ui/button";
+import { EventBody } from "@/components/events/EventBody";
 import { formatDate } from "@/lib/utils";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 
@@ -56,13 +57,13 @@ export default async function EventDetailPage({ params }: PageProps) {
   }
 
   return (
-    <article className="min-h-screen py-10 md:py-16">
+    <article className="min-h-screen py-10 max-md:pt-5 max-md:pb-16 md:py-16">
       <div className="section-container">
         {/* Back Link */}
-        <div className="mb-8">
+        <div className="mb-8 max-md:mb-3">
           <Link
             href="/events"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group"
+            className="inline-flex max-md:min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
             <span>Back to all events</span>
@@ -71,7 +72,7 @@ export default async function EventDetailPage({ params }: PageProps) {
 
         {/* Hero Cover Graphic with Soft Scroll Reveal */}
         <ScrollReveal className="w-full mb-10">
-          <div className="relative w-full aspect-[21/9] sm:aspect-[16/7] rounded-xl overflow-hidden border border-border bg-muted shadow-sm">
+          <div className="relative w-full aspect-[16/9] sm:aspect-[16/7] rounded-xl overflow-hidden border border-border bg-muted shadow-sm">
             <Image
               src={event.coverImage}
               alt={event.title}
@@ -86,7 +87,7 @@ export default async function EventDetailPage({ params }: PageProps) {
         <div className="max-w-4xl mx-auto">
           <ScrollReveal>
             <div className="flex flex-wrap items-center gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-medium uppercase border bg-primary/10 text-primary border-primary/20">
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-medium uppercase border bg-primary/10 text-primary dark:text-accent-ink border-primary/20">
                 {event.category}
               </span>
               <span className="text-xs font-mono text-muted-foreground">
@@ -104,7 +105,7 @@ export default async function EventDetailPage({ params }: PageProps) {
             {/* Quick Details Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-xl border border-border bg-card mb-12">
               <div className="flex items-start gap-3">
-                <Calendar className="size-5 text-primary shrink-0 mt-0.5" />
+                <Calendar className="size-5 text-primary dark:text-accent-ink shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs text-muted-foreground font-mono block">Date</span>
                   <span className="text-sm font-semibold text-foreground">
@@ -114,7 +115,7 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <Clock className="size-5 text-primary shrink-0 mt-0.5" />
+                <Clock className="size-5 text-primary dark:text-accent-ink shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs text-muted-foreground font-mono block">Time</span>
                   <span className="text-sm font-semibold text-foreground">
@@ -124,7 +125,7 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin className="size-5 text-primary shrink-0 mt-0.5" />
+                <MapPin className="size-5 text-primary dark:text-accent-ink shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs text-muted-foreground font-mono block">Venue</span>
                   <span className="text-sm font-semibold text-foreground">
@@ -148,8 +149,8 @@ export default async function EventDetailPage({ params }: PageProps) {
                   >
                     Event Overview
                   </h2>
-                  <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-sm sm:text-base">
-                    {event.body}
+                  <div className="space-y-4 text-[0.95rem] sm:text-base leading-relaxed text-muted-foreground">
+                    <EventBody body={event.body} />
                   </div>
                 </section>
               </ScrollReveal>
@@ -169,7 +170,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                         <div key={index} className="relative">
                           {/* Dot indicator */}
                           <div className="absolute -left-[31px] top-1 size-3 rounded-full bg-primary border-4 border-background" />
-                          <span className="font-mono text-xs font-semibold text-primary block mb-1">
+                          <span className="font-mono text-xs font-semibold text-primary dark:text-accent-ink block mb-1">
                             {item.time}
                           </span>
                           <h3 className="text-base font-bold text-foreground mb-1">
@@ -203,7 +204,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                           key={index}
                           className="p-5 rounded-lg border border-border bg-card flex items-center gap-4"
                         >
-                          <div className="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-base shrink-0">
+                          <div className="size-12 rounded-full bg-primary/10 text-primary dark:text-accent-ink flex items-center justify-center font-bold text-base shrink-0">
                             {speaker.name
                               .split(" ")
                               .map((n) => n[0])
@@ -257,12 +258,12 @@ export default async function EventDetailPage({ params }: PageProps) {
                   </div>
 
                   <Link href="/contact" className="block w-full mb-3">
-                    <Button className="w-full" size="lg">
+                    <Button className="w-full max-md:h-11" size="lg">
                       Register Now
                     </Button>
                   </Link>
 
-                  <p className="text-[11px] text-center text-muted-foreground">
+                  <p className="text-[11px] max-md:text-[12px] text-center text-muted-foreground">
                     Limited seats available on first-come basis.
                   </p>
 

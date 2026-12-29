@@ -64,6 +64,8 @@
   transition: all 0.8s cubic-bezier(0.4, 2, 0.3, 1);
 }
 
+.news__photo img { object-position: var(--focus); }
+
 .news__photo.is-active { z-index: 3; }
 .news__photo.is-left { z-index: 2; transform: translate(-15%, -10%) scale(0.85) rotateY(15deg); }
 .news__photo.is-right { z-index: 2; transform: translate(15%, -10%) scale(0.85) rotateY(-15deg); }
@@ -153,6 +155,15 @@
   /* Room for the tilted photos peeking out at the sides */
   .news__photos { width: 88%; justify-self: center; }
   .news__content { gap: 1.5rem; }
+}
+
+/* Phones: heading left-aligned on the same margin as every other section */
+@media (max-width: 767px) {
+  .news { padding: 2rem 1.5rem 3rem; }
+  .news__photo img { object-position: var(--phone-focus); }
+  .news__arrow { width: 2.75rem; height: 2.75rem; }
+  .news__header { margin: 0 0 2.75rem; text-align: left; }
+  .news__intro { text-wrap: pretty; }
 }
 
 @media (prefers-reduced-motion: reduce) {

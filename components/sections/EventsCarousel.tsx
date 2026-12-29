@@ -52,6 +52,11 @@ const GAP_TICK_SPAN = 0.65;
 const TICK_SHORT = 0.08;
 const TICK_TALL = 0.14;
 
+// Phones: a slimmer card and tighter gap, so the neighbouring cards peek in at the edges
+const PHONE_STAGE_WIDTH = 560;
+const PHONE_CARD_RATIO = 0.62;
+const PHONE_GAP = 16;
+
 type Geometry = {
   step: number;
   cardWidth: number;
@@ -138,7 +143,10 @@ function TimelineEventCard({
               alt={event.title}
               fill
               sizes="(max-width: 640px) 320px, (max-width: 1024px) 375px, 400px"
-              className="object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105"
+              className={cn(
+                "object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105",
+                event.id === "we-local-bengaluru-2026" && "object-[50%_22%]",
+              )}
               priority={index < 3}
             />
             {/* Subtle top edge shine and gradient vignette */}
@@ -154,7 +162,7 @@ function TimelineEventCard({
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span
                   id={`${id}-date`}
-                  className="text-[11px] font-mono uppercase tracking-wider text-ink-soft font-normal"
+                  className="text-[11px] max-md:text-[12px] font-mono uppercase tracking-wider text-ink-soft font-normal"
                 >
                   {event.dateDisplay}
                 </span>
@@ -279,13 +287,21 @@ export function EventsCarousel() {
 
   // Base card width: 360px on desktop with responsive mobile/tablet bounds,
   // drawn CARD_SCALE (21%) larger
+  const isPhone = stageWidth < PHONE_STAGE_WIDTH;
   const baseWidth = Math.min(
     360,
-    stageWidth * (stageWidth < 640 ? 0.8 : stageWidth < 1024 ? 0.46 : 0.32),
+    stageWidth *
+      (isPhone
+        ? PHONE_CARD_RATIO
+        : stageWidth < 640
+          ? 0.8
+          : stageWidth < 1024
+            ? 0.46
+            : 0.32),
   );
   const cardWidth = baseWidth * CARD_SCALE;
 
-  const gap = clamp(baseWidth * 0.22, 36, 68);
+  const gap = isPhone ? PHONE_GAP : clamp(baseWidth * 0.22, 36, 68);
   const geometry: Geometry = {
     step: cardWidth * SIDE_SCALE + gap,
     cardWidth,
@@ -550,21 +566,21 @@ export function EventsCarousel() {
   return (
     <section
       id="events"
-      className="relative w-full bg-transparent overflow-hidden select-none py-12 sm:py-16 md:py-20 flex flex-col justify-center min-h-[calc(100svh-90px)]"
+      className="relative w-full bg-transparent overflow-hidden select-none py-12 sm:py-16 md:py-20 flex flex-col justify-center min-h-[calc(100svh-90px)] max-md:min-h-0 max-md:py-12"
       aria-label="Events and Workshops Timeline"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8 flex flex-col">
+      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-6 lg:px-8 flex flex-col">
         {/* ── 1. Heading & Subtitle Sequence ── */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="flex flex-col items-center text-center mb-6 sm:mb-8 md:mb-10"
+          className="flex flex-col items-center text-center max-md:items-start max-md:text-left mb-6 sm:mb-8 md:mb-10"
         >
           {/* Heading */}
           <motion.h2
             variants={headerVariant}
-            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
+            className="text-[2rem] sm:text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-tight"
             style={{
               fontFamily: "Inter, var(--font-sans), system-ui, sans-serif",
               letterSpacing: "-0.035em",
@@ -604,7 +620,7 @@ export function EventsCarousel() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="relative w-full"
+          className="relative w-full max-sm:-mx-6 max-sm:w-auto"
         >
           {/* Edge fade masks the cards themselves, so no colour is painted over the page background */}
           <div
@@ -616,7 +632,7 @@ export function EventsCarousel() {
             onPointerCancel={onPointerUp}
             className={cn(
               "relative w-full cursor-grab overflow-hidden active:cursor-grabbing",
-              "[--edge-fade:2rem] sm:[--edge-fade:4rem] md:[--edge-fade:5rem]",
+              "[--edge-fade:1rem] sm:[--edge-fade:4rem] md:[--edge-fade:5rem]",
               "[mask-image:linear-gradient(to_right,transparent,#000_var(--edge-fade),#000_calc(100%-var(--edge-fade)),transparent)]",
               TOUCH_GESTURE_CLASS,
             )}
@@ -624,8 +640,8 @@ export function EventsCarousel() {
               height: "496px",
             }}
           >
-            {/* Small Connecting Tick Marks in gaps between adjacent cards */}
-            {events.slice(0, -1).map((ev, i) => (
+            {/* Small Connecting Tick Marks in gaps between adjacent cards (no room on phones) */}
+            {!isPhone && events.slice(0, -1).map((ev, i) => (
               <GapTicks
                 key={ev.id}
                 scroll={scroll}
@@ -658,14 +674,14 @@ export function EventsCarousel() {
         </motion.div>
 
         {/* ── 3. Event Navigation Controls ── */}
-        <div className="relative z-20 mx-auto mt-4 flex w-full items-center justify-center px-2 sm:mt-5">
+        <div className="relative z-20 mx-auto mt-4 flex w-full items-center justify-center px-2 max-sm:-mt-8 sm:mt-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => select(Math.max(0, activeIndex - 1))}
               disabled={activeIndex === 0}
               aria-label="Previous event"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
+              className="flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -674,7 +690,7 @@ export function EventsCarousel() {
               onClick={() => select(Math.min(last, activeIndex + 1))}
               disabled={activeIndex === last}
               aria-label="Next event"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
+              className="flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-line bg-white dark:bg-surface-2 text-accent-ink shadow-xs transition-all duration-200 hover:border-accent-ink hover:bg-[#f3edff] dark:hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35 active:scale-95"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

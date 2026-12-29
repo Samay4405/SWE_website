@@ -96,12 +96,12 @@ export function Navbar() {
           }}
         />
         {/* Full-width container: extreme left logo, centered links, extreme right CTA */}
-        <nav className="w-full px-5 sm:px-6 md:px-5 lg:px-8 flex items-center justify-between h-16 md:h-18">
+        <nav className="w-full px-6 sm:px-6 md:px-5 lg:px-8 flex items-center justify-between h-16 md:h-18">
           {/* ── LEFT: Supplied SWE Logo at extreme left ── */}
           <div className="flex-1 md:flex-none lg:flex-1 flex justify-start items-center">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2.5 group focus:outline-hidden"
+              className="flex max-md:min-h-11 shrink-0 items-center gap-2.5 group focus:outline-hidden"
               aria-label="SWE MIT-WPU Home"
             >
               <div className="relative h-7 sm:h-8 lg:h-9 flex items-center">
@@ -223,7 +223,7 @@ export function Navbar() {
 
           {/* ── RIGHT: Join SWE button at extreme right ── */}
           <div className="flex-1 md:flex-none lg:flex-1 flex justify-end items-center gap-2 lg:gap-3">
-            <ThemeToggle onDark={onDarkHero} />
+            <ThemeToggle onDark={onDarkHero} className="max-md:size-11" />
             <Link href="/contact" className="hidden md:inline-flex shrink-0 group">
               <Button
                 type="button"
@@ -248,7 +248,7 @@ export function Navbar() {
               variant="ghost"
               size="icon-sm"
               className={cn(
-                "md:hidden h-9 w-9 transition-colors duration-300",
+                "md:hidden -mr-3 h-11 w-11 transition-colors duration-300",
                 onDarkHero
                   ? "text-white hover:bg-white/15"
                   : "text-ink hover:bg-surface-3"

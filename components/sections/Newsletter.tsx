@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -8,10 +8,10 @@ import { timelineEventsData } from "@/content/timelineEvents";
 import "./Newsletter.css";
 
 /* Which events appear, in order. Name, description, date and photo come from
-   content/timelineEvents.ts; `focus` sets how the photo is cropped. */
+   content/timelineEvents.ts; `focus` sets how the photo is cropped, `phoneFocus` how it is cropped on phones. */
 const STORIES = [
   { id: "orientation-2026", place: "MIT-WPU, Pune", focus: "50% 50%" },
-  { id: "we-local-bengaluru-2026", place: "Bengaluru", focus: "50% 36%" },
+  { id: "we-local-bengaluru-2026", place: "Bengaluru", focus: "50% 36%", phoneFocus: "50% 22%" },
   { id: "resq-centre-visit-2025", place: "RESQ Charitable Trust", focus: "50% 50%" },
 ].flatMap((story) => {
   const event = timelineEventsData.find((e) => e.id === story.id);
@@ -93,14 +93,19 @@ export function Newsletter() {
 
       <motion.div className="news__grid" {...reveal(0.14)}>
         <div className="news__photos">
-          {STORIES.map(({ id, focus, event: item }, i) => (
-            <div key={id} className={`news__photo ${position(i)}`} aria-hidden={i !== index}>
+          {STORIES.map(({ id, focus, phoneFocus, event: item }, i) => (
+            <div
+              key={id}
+              className={`news__photo ${position(i)}`}
+              style={{ "--focus": focus, "--phone-focus": phoneFocus ?? focus } as CSSProperties}
+              aria-hidden={i !== index}
+            >
               <Image
                 src={item.coverImage}
                 alt={item.title}
                 fill
                 sizes="(max-width: 860px) 90vw, 600px"
-                style={{ objectFit: "cover", objectPosition: focus }}
+                style={{ objectFit: "cover" }}
               />
             </div>
           ))}

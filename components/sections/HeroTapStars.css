@@ -1,0 +1,202 @@
+/* Tappable constellations in the hero sky. Phones only: nothing here renders from 768px up. */
+
+.hero-tap {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .hero-tap {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100svh;
+    /* Above the text block's box, which would otherwise swallow taps beside the title */
+    z-index: 11;
+    pointer-events: none;
+    opacity: max(0, calc(1 - var(--scroll-p) * 2.2));
+    animation: tap-in 1.2s ease-out var(--hd-t-tagline, 1.35s) both;
+  }
+
+  .hero-dawn[data-scrolled] .hero-tap__star {
+    pointer-events: none;
+  }
+
+  .hero-tap__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-tap__lines line {
+    stroke: #d9d2ff;
+    stroke-width: 1px;
+    stroke-opacity: 0.2;
+    transition: stroke-opacity 0.6s ease;
+  }
+
+  .hero-tap__lines line[data-lit] {
+    stroke-opacity: 0.34;
+  }
+
+  .hero-tap__group[data-complete] line {
+    stroke: #f3e6d0;
+    stroke-opacity: 0.48;
+  }
+
+  /* 44px touch area around a small star */
+  .hero-tap__star {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-tap__core {
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #f3efff;
+    box-shadow: 0 0 8px 1px rgba(217, 210, 255, 0.55);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s, box-shadow 0.35s;
+    animation: tap-twinkle 3.4s ease-in-out var(--delay) infinite;
+  }
+
+  .hero-tap__star:active .hero-tap__core {
+    transform: scale(0.8);
+  }
+
+  .hero-tap__star[data-lit] .hero-tap__core {
+    background: #fffaf0;
+    box-shadow:
+      0 0 5px 1px rgba(255, 248, 232, 0.5),
+      0 0 14px 3px rgba(226, 208, 255, 0.24);
+    transform: scale(1.15);
+    animation: none;
+  }
+
+  /* One-shot shimmer: a faint expanding ring and a fine four-point glint */
+  .hero-tap__flare,
+  .hero-tap__flare::before,
+  .hero-tap__flare::after {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .hero-tap__flare {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(236, 226, 255, 0.35);
+    border-radius: 50%;
+    opacity: 0;
+    animation: tap-ring 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-tap__flare::before,
+  .hero-tap__flare::after {
+    content: "";
+    inset: 50% 0 auto;
+    height: 1px;
+    margin-top: -0.5px;
+    background: linear-gradient(90deg, transparent, rgba(255, 246, 220, 0.6), transparent);
+  }
+
+  .hero-tap__flare::after {
+    transform: rotate(90deg);
+  }
+
+  .hero-tap__name,
+  .hero-tap__hint {
+    position: absolute;
+    font-family: var(--hd-serif);
+    font-style: italic;
+    white-space: nowrap;
+    color: #ffeec2;
+    text-shadow: 0 1px 10px rgba(10, 12, 34, 0.7);
+    transform: translateX(-50%);
+  }
+
+  .hero-tap__name {
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.25s;
+  }
+
+  /* By day-break pink the pale lettering would wash out */
+  html:not(.dark) .hero-tap__name--big-dipper {
+    color: #2b1d52;
+    text-shadow: none;
+  }
+
+  .hero-tap__group[data-complete] .hero-tap__name {
+    opacity: 1;
+  }
+
+  .hero-tap__hint {
+    /* On the dark hill, right of the stargazer */
+    left: 74%;
+    top: 91%;
+    font-size: 0.95rem;
+    color: rgba(236, 230, 255, 0.85);
+    transition: opacity 0.5s ease;
+  }
+
+  .hero-tap__hint[data-hidden] {
+    opacity: 0;
+  }
+
+  .hero-dawn[data-offscreen] .hero-tap__core {
+    animation-play-state: paused;
+  }
+
+  @keyframes tap-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tap-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes tap-ring {
+    from {
+      opacity: 1;
+      transform: scale(0.15);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .hero-tap,
+  .hero-tap__core,
+  .hero-tap__flare {
+    animation: none;
+  }
+
+  .hero-tap__core,
+  .hero-tap__name {
+    transition: none;
+  }
+}

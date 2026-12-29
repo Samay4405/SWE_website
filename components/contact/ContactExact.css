@@ -418,9 +418,50 @@
   }
 }
 
+/* Phones: same section spacing and title size as the other sections, 44px tap targets */
+@media (max-width: 767px) {
+  .contact-scope .page {
+    padding: 48px 24px 64px;
+  }
+  .contact-page .contact-scope .page {
+    padding-top: 32px;
+  }
+  .contact-scope h1 {
+    font-size: 2rem;
+    margin-top: 0;
+  }
+  .contact-scope .lnk,
+  .contact-scope .row p a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* The taller tap areas borrow from the space around them */
+  .contact-scope .lnk {
+    margin: 0 0 -12px;
+  }
+  .contact-scope .row p a {
+    margin-top: -8px;
+  }
+}
+
 @media (max-width: 560px) {
+  /* minmax(0, …) lets the cards shrink to fit the narrowest phones */
+  .contact-scope .grid,
   .contact-scope form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A long email wraps instead of poking out of its card */
+  .contact-scope .card a {
+    overflow-wrap: anywhere;
+  }
+
+  /* Below 16px, iPhones zoom the page in when a field is tapped */
+  .contact-scope input,
+  .contact-scope select,
+  .contact-scope textarea {
+    font-size: 16px;
   }
 }
 

@@ -65,13 +65,13 @@ export function Footer() {
         WebkitBackdropFilter: "blur(6px)",
       }}
     >
-      <div className="section-container py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8">
+      <div className="section-container py-10 md:py-16">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] md:grid-cols-4 gap-x-6 gap-y-8 md:gap-8">
           {/* Brand column */}
-          <div className="md:col-span-1">
+          <div className="col-span-2 md:col-span-1">
             <Link
               href="/"
-              className="inline-block font-bold text-lg tracking-tight mb-4"
+              className="inline-block font-bold text-lg tracking-tight mb-4 max-md:-mt-2 max-md:mb-2 max-md:py-2"
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
               }}
@@ -100,7 +100,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="flex items-center justify-center w-9 h-9 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-colors duration-200"
+                    className="flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-colors duration-200"
                   >
                     {Icon && <Icon className="size-4" />}
                   </a>
@@ -111,11 +111,15 @@ export function Footer() {
 
           {/* Sitemap columns */}
           {footerSections.map((section) => (
-            <div key={section.title}>
-              <h4 className="text-sm font-semibold mb-4 text-foreground">
+            /* Phones: Pages fills the left column, Organization and Location share the right */
+            <div
+              key={section.title}
+              className={section.title === "Pages" ? "max-md:row-span-2" : undefined}
+            >
+              <h4 className="text-sm font-semibold mb-1 md:mb-4 text-foreground">
                 {section.title}
               </h4>
-              <ul className="space-y-2.5">
+              <ul className="md:space-y-2.5">
                 {section.links.map((link) => (
                   <li key={link.label}>
                     {"external" in link && link.external ? (
@@ -123,14 +127,14 @@ export function Footer() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+                        className="max-md:flex max-md:min-h-11 max-md:items-center text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+                        className="max-md:flex max-md:min-h-11 max-md:items-center text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
                       >
                         {link.label}
                       </Link>
@@ -155,10 +159,10 @@ export function Footer() {
               <br />
               Maharashtra, India
             </address>
-            <p className="text-sm text-muted-foreground mt-4">
+            <p className="text-sm text-muted-foreground mt-4 max-md:mt-1">
               <a
                 href="mailto:swe@mitwpu.edu.in"
-                className="hover:text-foreground transition-colors duration-200"
+                className="max-md:inline-flex max-md:min-h-11 max-md:items-center hover:text-foreground transition-colors duration-200"
               >
                 swe@mitwpu.edu.in
               </a>
@@ -166,10 +170,10 @@ export function Footer() {
           </div>
         </div>
 
-        <Separator className="my-8" />
+        <Separator className="my-6 md:my-8" />
 
         {/* Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
           <p className="text-xs text-muted-foreground">
             © {currentYear} SWE MIT-WPU Student Chapter. All rights reserved.
           </p>

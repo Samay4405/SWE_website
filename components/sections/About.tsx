@@ -68,12 +68,12 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative w-full bg-transparent overflow-hidden select-none scroll-mt-20 py-20 sm:py-24 md:py-28 lg:py-32"
+      className="relative w-full bg-transparent overflow-hidden select-none scroll-mt-20 py-20 max-md:py-12 sm:py-24 md:py-28 lg:py-32"
       aria-label="About SWE MIT-WPU"
     >
-      <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 md:px-10 lg:px-12 relative z-10">
+      <div className="mx-auto w-full max-w-[1320px] px-6 sm:px-8 md:px-10 lg:px-12 relative z-10">
         {/* ── 45 / 55 Two-Column Composition ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 max-md:gap-8 sm:gap-14 lg:gap-12 xl:gap-16 items-center">
           
           {/* ═══════════════════════════════════════════════════════════════
               LEFT COLUMN — TEXT CONTENT (~45% on desktop)
@@ -88,7 +88,7 @@ export function About() {
             {/* 1. Expressive Editorial Heading */}
             <motion.h2
               variants={fadeUpVariant}
-              className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
+              className="text-[2rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-semibold tracking-tight text-ink leading-[1.08]"
               style={{
                 fontFamily: "var(--font-display), system-ui, sans-serif",
                 letterSpacing: "-0.03em",
