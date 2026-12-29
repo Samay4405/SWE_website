@@ -245,8 +245,9 @@
     @apply border-border outline-ring/50;
   }
 
+  /* No scroll-behavior here: it would make page changes and Back glide the whole page.
+     In-page jumps ask for smooth scrolling themselves */
   html {
-    @apply scroll-smooth;
     font-family: var(--font-body), system-ui, sans-serif;
     font-weight: 400;
   }
