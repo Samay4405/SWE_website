@@ -64,7 +64,33 @@
   transition: all 0.8s cubic-bezier(0.4, 2, 0.3, 1);
 }
 
-.news__photo img { object-position: var(--focus); }
+.news__image { object-position: var(--focus); }
+
+/* White SWE logo: on a soft shade in the photo's corner, or centred on a purple card */
+.news__brand {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(to top, rgba(26, 15, 51, 0.72), rgba(26, 15, 51, 0) 42%);
+  color: #fff;
+}
+
+.news__logo { width: 6rem; height: auto; filter: brightness(0) invert(1); }
+
+.news__brand--card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: linear-gradient(145deg, #2a1650, #5b21b6 60%, #8b5cf6);
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.news__brand--card .news__logo { width: 42%; }
 
 .news__photo.is-active { z-index: 3; }
 .news__photo.is-left { z-index: 2; transform: translate(-15%, -10%) scale(0.85) rotateY(15deg); }
@@ -88,13 +114,15 @@
 }
 
 .news__meta {
+  width: fit-content;
   margin: 0.9rem 0 0;
-  font-size: 0.9rem;
-  font-weight: 400;
+  padding: 0.3rem 0.85rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--purple) 12%, transparent);
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--purple);
 }
-
-.news__meta span { text-transform: capitalize; }
 
 .news__desc {
   margin: 1.75rem 0 0;
@@ -160,7 +188,11 @@
 /* Phones: heading left-aligned on the same margin as every other section */
 @media (max-width: 767px) {
   .news { padding: 2rem 1.5rem 3rem; }
-  .news__photo img { object-position: var(--phone-focus); }
+  .news__image { object-position: var(--phone-focus); }
+  .news__brand { padding: 0.9rem 1.1rem; }
+  .news__brand:not(.news__brand--card) .news__logo { width: 4rem; }
+  /* Always four lines tall, so the page below stays put when the story changes */
+  .news__desc { min-height: 7.6em; }
   .news__arrow { width: 2.75rem; height: 2.75rem; }
   .news__header { margin: 0 0 2.75rem; text-align: left; }
   .news__intro { text-wrap: pretty; }

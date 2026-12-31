@@ -4,19 +4,42 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { timelineEventsData } from "@/content/timelineEvents";
 import "./Newsletter.css";
 
-/* Which events appear, in order. Name, description, date and photo come from
-   content/timelineEvents.ts; `focus` sets how the photo is cropped, `phoneFocus` how it is cropped on phones. */
-const STORIES = [
-  { id: "orientation-2026", place: "MIT-WPU, Pune", focus: "50% 50%" },
-  { id: "we-local-bengaluru-2026", place: "Bengaluru", focus: "50% 36%", phoneFocus: "50% 22%" },
-  { id: "resq-centre-visit-2025", place: "RESQ Charitable Trust", focus: "50% 50%" },
-].flatMap((story) => {
-  const event = timelineEventsData.find((e) => e.id === story.id);
-  return event ? [{ ...story, event }] : [];
-});
+interface Story {
+  id: string;
+  title: string;
+  status: string;
+  description: string;
+  /** Without a photo, a purple card with the SWE logo and the title shows instead */
+  photo?: string;
+  alt?: string;
+  /** How the photo is cropped, and optionally how it is cropped on phones */
+  focus?: string;
+  phoneFocus?: string;
+}
+
+/* The news, in the order it appears */
+const STORIES: Story[] = [
+  {
+    id: "cummins-collab",
+    title: "SWE × Cummins",
+    status: "Coming soon",
+    description:
+      "We're teaming up with Cummins once again. Something good is in the works for our community, and we can't wait to share it with you.",
+    photo: "/images/gallery/community/GMC17012026_091857.jpg",
+    alt: "SWE MIT-WPU members together on a community outreach visit",
+    focus: "50% 60%",
+  },
+  {
+    // To add the photo: put it in public/images/events and set photo and alt here
+    id: "jab-swe-met-2027",
+    title: "JAB SWE MET 2027",
+    status: "Coming soon",
+    description:
+      "JAB SWE MET is on its way back for 2027. We're keeping the details under wraps for now, so watch this space for the big reveal.",
+  },
+];
 
 const AUTOPLAY_MS = 5000;
 
@@ -28,7 +51,7 @@ export function Newsletter() {
   const reducedMotion = useReducedMotion();
 
   const count = STORIES.length;
-  const { event, place } = STORIES[index];
+  const story = STORIES[index];
 
   /* Choosing a story by hand stops the autoplay */
   const step = (by: number) => {
@@ -50,7 +73,7 @@ export function Newsletter() {
     return () => window.clearInterval(timer);
   }, [autoplay, inView, reducedMotion, count]);
 
-  /* Centre photo in front; the other two tilt out behind it */
+  /* Current photo in front; its neighbours tilt out behind it */
   const position = (i: number) => {
     const offset = (i - index + count) % count;
     if (offset === 0) return "is-active";
@@ -93,20 +116,27 @@ export function Newsletter() {
 
       <motion.div className="news__grid" {...reveal(0.14)}>
         <div className="news__photos">
-          {STORIES.map(({ id, focus, phoneFocus, event: item }, i) => (
+          {STORIES.map(({ id, title, photo, alt, focus = "50% 50%", phoneFocus = focus }, i) => (
             <div
               key={id}
               className={`news__photo ${position(i)}`}
-              style={{ "--focus": focus, "--phone-focus": phoneFocus ?? focus } as CSSProperties}
+              style={{ "--focus": focus, "--phone-focus": phoneFocus } as CSSProperties}
               aria-hidden={i !== index}
             >
-              <Image
-                src={item.coverImage}
-                alt={item.title}
-                fill
-                sizes="(max-width: 860px) 90vw, 600px"
-                style={{ objectFit: "cover" }}
-              />
+              {photo && (
+                <Image
+                  className="news__image"
+                  src={photo}
+                  alt={alt ?? title}
+                  fill
+                  sizes="(max-width: 860px) 90vw, 600px"
+                  style={{ objectFit: "cover" }}
+                />
+              )}
+              <div className={photo ? "news__brand" : "news__brand news__brand--card"}>
+                <Image src="/images/hero/swe-gear-logo.png" alt="SWE" width={438} height={187} className="news__logo" />
+                {!photo && <span aria-hidden="true">{title}</span>}
+              </div>
             </div>
           ))}
         </div>
@@ -114,18 +144,16 @@ export function Newsletter() {
         <div className="news__content">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={event.id}
+              key={story.id}
               initial={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reducedMotion ? 0 : -20 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-              <h3 className="news__name">{event.title}</h3>
-              <p className="news__meta">
-                <span>{event.dateDisplay.toLowerCase()}</span> · {place}
-              </p>
+              <h3 className="news__name">{story.title}</h3>
+              <p className="news__meta">{story.status}</p>
               <p className="news__desc">
-                {event.description.split(" ").map((word, i) => (
+                {story.description.split(" ").map((word, i) => (
                   <span key={i}>
                     <motion.span
                       className="news__word"
