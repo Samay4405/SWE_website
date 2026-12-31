@@ -23,13 +23,12 @@ interface Story {
 const STORIES: Story[] = [
   {
     id: "cummins-collab",
-    title: "SWE × Cummins",
+    title: "Our Upcoming Collab",
     status: "Coming soon",
     description:
-      "We're teaming up with Cummins once again. Something good is in the works for our community, and we can't wait to share it with you.",
-    photo: "/images/gallery/community/GMC17012026_091857.jpg",
-    alt: "SWE MIT-WPU members together on a community outreach visit",
-    focus: "50% 60%",
+      "A first-ever collab between SWE MIT-WPU and SWE Cummins College, Pune. Something exciting is in the works, so stay tuned.",
+    photo: "/images/events/swe-india.png",
+    alt: "SWE India logo",
   },
   {
     // To add the photo: put it in public/images/events and set photo and alt here
@@ -37,7 +36,7 @@ const STORIES: Story[] = [
     title: "JAB SWE MET 2027",
     status: "Coming soon",
     description:
-      "JAB SWE MET is on its way back for 2027. We're keeping the details under wraps for now, so watch this space for the big reveal.",
+      "JAB SWE MET is our hackathon, coming in 2027. We're keeping the details under wraps for now, so stay tuned for the big reveal.",
   },
 ];
 
@@ -133,10 +132,12 @@ export function Newsletter() {
                   style={{ objectFit: "cover" }}
                 />
               )}
-              <div className={photo ? "news__brand" : "news__brand news__brand--card"}>
-                <Image src="/images/hero/swe-gear-logo.png" alt="SWE" width={438} height={187} className="news__logo" />
-                {!photo && <span aria-hidden="true">{title}</span>}
-              </div>
+              {!photo && (
+                <div className="news__card">
+                  <Image src="/images/hero/swe-gear-logo.png" alt="SWE" width={438} height={187} className="news__logo" />
+                  <span aria-hidden="true">{title}</span>
+                </div>
+              )}
             </div>
           ))}
         </div>
