@@ -96,7 +96,7 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
   // Copy email
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("swe.chapter@mitwpu.edu.in");
+      await navigator.clipboard.writeText("teamswemitwpu@gmail.com");
       setCopyText("Copied ✓");
     } catch {
       setCopyText("Press Ctrl+C on the address");
@@ -425,8 +425,8 @@ export function ContactExact({ id = "contact" }: ContactExactProps) {
               <div>
                 <h3>Email contact</h3>
                 <p>
-                  <a href="mailto:swe.chapter@mitwpu.edu.in">
-                    swe.chapter@mitwpu.edu.in
+                  <a href="mailto:teamswemitwpu@gmail.com">
+                    <span>teamswemitwpu<wbr />@gmail.com</span>
                   </a>
                 </p>
                 <button

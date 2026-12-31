@@ -161,10 +161,10 @@ export function Footer() {
             </address>
             <p className="text-sm text-muted-foreground mt-4 max-md:mt-1">
               <a
-                href="mailto:swe@mitwpu.edu.in"
+                href="mailto:teamswemitwpu@gmail.com"
                 className="max-md:inline-flex max-md:min-h-11 max-md:items-center hover:text-foreground transition-colors duration-200"
               >
-                swe@mitwpu.edu.in
+                <span>teamswemitwpu<wbr />@gmail.com</span>
               </a>
             </p>
           </div>
