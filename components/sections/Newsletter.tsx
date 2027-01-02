@@ -22,22 +22,12 @@ interface Story {
 /* The news, in the order it appears */
 const STORIES: Story[] = [
   {
-    id: "cummins-collab",
-    title: "SWE × Cummins",
-    status: "Coming soon",
-    description:
-      "We're teaming up with Cummins once again. Something good is in the works for our community, and we can't wait to share it with you.",
-    photo: "/images/gallery/community/GMC17012026_091857.jpg",
-    alt: "SWE MIT-WPU members together on a community outreach visit",
-    focus: "50% 60%",
-  },
-  {
     // To add the photo: put it in public/images/events and set photo and alt here
     id: "jab-swe-met-2027",
     title: "JAB SWE MET 2027",
     status: "Coming soon",
     description:
-      "JAB SWE MET is on its way back for 2027. We're keeping the details under wraps for now, so watch this space for the big reveal.",
+      "Bold ideas, fast builds, and a hackathon in the making. That's all we're saying for now, so stay tuned.",
   },
 ];
 
@@ -52,6 +42,8 @@ export function Newsletter() {
 
   const count = STORIES.length;
   const story = STORIES[index];
+  /* With a single story there is nothing to step through: no arrows, no autoplay */
+  const isCarousel = count > 1;
 
   /* Choosing a story by hand stops the autoplay */
   const step = (by: number) => {
@@ -68,10 +60,10 @@ export function Newsletter() {
   }, []);
 
   useEffect(() => {
-    if (!autoplay || !inView || reducedMotion) return;
+    if (!isCarousel || !autoplay || !inView || reducedMotion) return;
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [autoplay, inView, reducedMotion, count]);
+  }, [autoplay, inView, reducedMotion, count, isCarousel]);
 
   /* Current photo in front; its neighbours tilt out behind it */
   const position = (i: number) => {
@@ -98,9 +90,10 @@ export function Newsletter() {
       ref={sectionRef}
       id="newsletter"
       className="news"
-      aria-roledescription="carousel"
+      aria-roledescription={isCarousel ? "carousel" : undefined}
       aria-labelledby="news-title"
       onKeyDown={(e) => {
+        if (!isCarousel) return;
         if (e.key === "ArrowLeft") step(-1);
         if (e.key === "ArrowRight") step(1);
       }}
@@ -133,10 +126,12 @@ export function Newsletter() {
                   style={{ objectFit: "cover" }}
                 />
               )}
-              <div className={photo ? "news__brand" : "news__brand news__brand--card"}>
-                <Image src="/images/hero/swe-gear-logo.png" alt="SWE" width={438} height={187} className="news__logo" />
-                {!photo && <span aria-hidden="true">{title}</span>}
-              </div>
+              {!photo && (
+                <div className="news__card">
+                  <Image src="/images/hero/swe-gear-logo.png" alt="SWE" width={438} height={187} className="news__logo" />
+                  <span aria-hidden="true">{title}</span>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -169,14 +164,16 @@ export function Newsletter() {
             </motion.div>
           </AnimatePresence>
 
-          <div className="news__arrows">
-            <button type="button" className="news__arrow" aria-label="Previous story" onClick={() => step(-1)}>
-              <ArrowLeft aria-hidden="true" />
-            </button>
-            <button type="button" className="news__arrow" aria-label="Next story" onClick={() => step(1)}>
-              <ArrowRight aria-hidden="true" />
-            </button>
-          </div>
+          {isCarousel && (
+            <div className="news__arrows">
+              <button type="button" className="news__arrow" aria-label="Previous story" onClick={() => step(-1)}>
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              <button type="button" className="news__arrow" aria-label="Next story" onClick={() => step(1)}>
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </motion.div>
     </section>

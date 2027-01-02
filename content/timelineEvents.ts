@@ -5,7 +5,9 @@ export interface TimelineEventItem {
   yearLabel: "2025" | "2026";
   dateDisplay: string;
   description: string;
-  coverImage: string;
+  /** A photo, or coverText to show the name on an off-white card instead */
+  coverImage?: string;
+  coverText?: { lead: string; accent: string };
 }
 
 export const timelineEventsData: TimelineEventItem[] = [
@@ -44,13 +46,13 @@ export const timelineEventsData: TimelineEventItem[] = [
   // ── YEAR 2026 ──
   {
     id: "jab-swe-met-hackathon-2026",
-    title: "SWE Hackathon",
+    title: "JAB SWE MET Hackathon",
     year: 2026,
     yearLabel: "2026",
     dateDisplay: "JANUARY 2026",
     description:
-      "A hackathon challenging participants to develop innovative solutions to real-world women's safety problems, featuring a prize pool of ₹20,000.",
-    coverImage: "/images/events/hackathon-collab.jpg",
+      "A hackathon in collaboration with Yashoda AI, challenging participants to develop innovative solutions to real-world women's safety problems, featuring a prize pool of ₹20,000.",
+    coverText: { lead: "JAB SWE MET", accent: "Hackathon" },
   },
   {
     id: "we-local-bengaluru-2026",

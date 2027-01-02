@@ -13,12 +13,15 @@ import {
   useTransform,
 } from "framer-motion";
 import { cn } from "cn";
+import { EventTextCover } from "@/components/events/EventTextCover";
 
 export interface ShowcaseEvent {
   id: string;
   title: string;
   dateDisplay: string;
-  coverImage: string;
+  /** A photo, or coverText to show the name on an off-white card instead */
+  coverImage?: string;
+  coverText?: { lead: string; accent: string };
   description: string;
 }
 
@@ -49,11 +52,11 @@ export const showcaseEvents: ShowcaseEvent[] = [
   },
   {
     id: "jab-swe-met-hackathon-2026",
-    title: "SWE Hackathon",
+    title: "JAB SWE MET Hackathon",
     dateDisplay: "JANUARY 2026",
-    coverImage: "/images/events/hackathon-collab.jpg",
+    coverText: { lead: "JAB SWE MET", accent: "Hackathon" },
     description:
-      "A competitive collegiate hackathon challenging multidisciplinary student teams to conceptualize and develop technological solutions addressing real-world women's safety challenges. Over an intensive sprint, participants received direct technical mentorship from senior chapter leads and competed for a ₹20,000 prize pool, delivering working prototypes and pitch presentations.",
+      "A competitive collegiate hackathon, organized in collaboration with Yashoda AI, challenging multidisciplinary student teams to conceptualize and develop technological solutions addressing real-world women's safety challenges. Over an intensive sprint, participants received direct technical mentorship from senior chapter leads and competed for a ₹20,000 prize pool, delivering working prototypes and pitch presentations.",
   },
   {
     id: "we-local-bengaluru-2026",
@@ -162,17 +165,22 @@ function TimelineRow({
       className="tl-photo group relative w-full overflow-hidden rounded-[22px] shadow-[0_24px_60px_-28px_rgba(76,29,149,0.45)]"
     >
       <div className="relative aspect-[4/3] w-full">
-        <Image
-          src={event.coverImage}
-          alt={event.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 46vw"
-          className={cn(
-            "object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] select-none",
-            event.id === "we-local-bengaluru-2026" && "max-md:object-[50%_22%]",
-          )}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1033]/35 via-transparent to-transparent" />
+        {event.coverText && <EventTextCover {...event.coverText} />}
+        {event.coverImage && (
+          <>
+            <Image
+              src={event.coverImage}
+              alt={event.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 46vw"
+              className={cn(
+                "object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] select-none",
+                event.id === "we-local-bengaluru-2026" && "max-md:object-[50%_22%]",
+              )}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1033]/35 via-transparent to-transparent" />
+          </>
+        )}
         <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-black/5 dark:ring-white/10" />
       </div>
     </motion.div>

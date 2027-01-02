@@ -22,6 +22,7 @@ import {
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { capturePointer, releasePointer, TOUCH_GESTURE_CLASS } from "@/lib/touch";
+import { EventTextCover } from "@/components/events/EventTextCover";
 import { cn } from "@/lib/utils";
 import {
   timelineEventsData,
@@ -138,22 +139,27 @@ function TimelineEventCard({
         >
           {/* TOP: Image Header (Notion-style cover banner) */}
           <div className="relative w-full h-[204px] sm:h-[218px] overflow-hidden bg-[#F2EFF7] dark:bg-surface-2 flex-shrink-0">
-            <Image
-              src={event.coverImage}
-              alt={event.title}
-              fill
-              sizes="(max-width: 640px) 320px, (max-width: 1024px) 375px, 400px"
-              className={cn(
-                "object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105",
-                event.id === "we-local-bengaluru-2026" && "object-[50%_22%]",
-              )}
-              priority={index < 3}
-            />
-            {/* Subtle top edge shine and gradient vignette */}
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-60"
-              aria-hidden="true"
-            />
+            {event.coverText && <EventTextCover {...event.coverText} />}
+            {event.coverImage && (
+              <>
+                <Image
+                  src={event.coverImage}
+                  alt={event.title}
+                  fill
+                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 375px, 400px"
+                  className={cn(
+                    "object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105",
+                    event.id === "we-local-bengaluru-2026" && "object-[50%_22%]",
+                  )}
+                  priority={index < 3}
+                />
+                {/* Subtle top edge shine and gradient vignette */}
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-60"
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </div>
 
           {/* BOTTOM: Clean Semi-transparent Content Area */}
@@ -182,6 +188,7 @@ function TimelineEventCard({
                     "orientation-2025",
                     "icebreaker-batch-ceremony-2025",
                     "resq-centre-visit-2025",
+                    "jab-swe-met-hackathon-2026",
                     "icebreaker-2026",
                   ].includes(event.id)
                     ? "line-clamp-4"
