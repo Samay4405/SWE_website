@@ -103,7 +103,7 @@ export const headsTeamMembers: EditorialTeamMember[] = [
     name: "Ahana Rahman",
     designation: "Content Head",
     photo: "/images/team/head-ahana-rahman.jpg",
-    quote: "Giving every idea a voice.",
+    quote: "If you're not prepared to be wrong, you'll never come up with anything original.",
   },
   {
     id: "head-4",
@@ -118,7 +118,7 @@ export const headsTeamMembers: EditorialTeamMember[] = [
     designation: "Events Head",
     photo: "/images/team/head-sonali-dash.jpg",
     photoPosition: { x: 0, y: 35},
-    quote: "Making every moment worth remembering.",
+    quote: "Let imagination lead the way to something wonderful.",
   },
   {
     id: "head-6",

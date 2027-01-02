@@ -6,6 +6,7 @@ import {
   motion,
   useMotionValue,
   animate,
+  useInView,
   useReducedMotion,
   type PanInfo,
 } from "framer-motion";
@@ -32,6 +33,11 @@ export function CylindricalTeamCarousel({
   className = "",
 }: CylindricalTeamCarouselProps) {
   const prefersReducedMotion = useReducedMotion();
+
+  // Load every photo once the carousel is about to scroll into view. Plain lazy loading
+  // only fetches a card's photo as it rotates on screen, which left blank cards on phones.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isNear = useInView(rootRef, { once: true, margin: "600px 0px" });
   const faceCount = members.length;
   const isHeads = size === "heads";
   const isCompact = size === "compact";
@@ -189,7 +195,7 @@ export function CylindricalTeamCarousel({
   const infoPanelHeight = cardDim.height - photoHeight;
 
   return (
-    <div className={`relative w-full select-none ${className}`}>
+    <div ref={rootRef} className={`relative w-full select-none ${className}`}>
       {/* Soft left/right edge fade. Done as a mask on the cards themselves rather than
           a page-coloured overlay, so it never paints a dark band over the background
           (e.g. when the cursor glow lights it). The equal negative margin + padding
@@ -301,6 +307,7 @@ export function CylindricalTeamCarousel({
                           transform: `scale(${member.photoScale ?? 1})`,
                         }}
                         priority={index < 4}
+                        loading={index < 4 ? undefined : isNear ? "eager" : "lazy"}
                       />
 
                       {/* Subtle editorial vignette & bottom boundary blend */}
@@ -357,7 +364,7 @@ export function CylindricalTeamCarousel({
                             usesCompactDimensions
                               ? "text-[11px] max-sm:text-[12px] sm:text-[11.5px]"
                               : "text-[11.5px] sm:text-[12px]"
-                          } leading-tight sm:leading-snug text-[#2E2A40] dark:text-ink italic font-medium line-clamp-2 max-sm:line-clamp-3`}
+                          } leading-tight sm:leading-snug text-[#2E2A40] dark:text-ink italic font-medium`}
                           style={{
                             fontFamily: "var(--font-sans), system-ui, sans-serif",
                           }}
